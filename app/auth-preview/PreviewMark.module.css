@@ -1,0 +1,30 @@
+.scene {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  pointer-events: none;
+  background: #173e30;
+}
+
+.image {
+  object-fit: cover;
+  object-position: center;
+}
+
+.nightImage {
+  opacity: 0;
+  transition: opacity 700ms ease-in-out;
+}
+
+@media (prefers-color-scheme: dark) {
+  .scene[data-night-ready="true"] .nightImage {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nightImage {
+    transition: none;
+  }
+}
