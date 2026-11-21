@@ -19,7 +19,7 @@ export default function PreviewMark({ isLogin }: PreviewMarkProps) {
       aria-hidden="true"
     >
       <Image
-        src="/images/auth/workspace-day.png"
+        src="/images/auth/workspace-day.webp"
         alt=""
         fill
         sizes="(max-width: 600px) 100vw, 440px"
@@ -28,7 +28,7 @@ export default function PreviewMark({ isLogin }: PreviewMarkProps) {
       />
 
       <Image
-        src="/images/auth/workspace-night.png"
+        src="/images/auth/workspace-night.webp"
         alt=""
         fill
         sizes="(max-width: 600px) 100vw, 440px"

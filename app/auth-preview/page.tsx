@@ -15,9 +15,7 @@ export default function AuthPreviewPage() {
   const [mode, setMode] = useState<FormMode>("login");
   const reduceMotion = useReducedMotion();
 
-  const headingRefs = useRef<
-    Record<FormMode, HTMLHeadingElement | null>
-  >({
+  const headingRefs = useRef<Record<FormMode, HTMLHeadingElement | null>>({
     login: null,
     signup: null,
   });
@@ -26,30 +24,31 @@ export default function AuthPreviewPage() {
   const isLogin = mode === "login";
 
   function toggleMode() {
-    shouldFocusHeading.current = window.matchMedia(
-      "(max-width: 600px)"
-    ).matches;
+    shouldFocusHeading.current =
+      window.matchMedia("(max-width: 600px)").matches;
 
-    setMode((current) =>
-      current === "login" ? "signup" : "login"
-    );
+    setMode((current) => (current === "login" ? "signup" : "login"));
   }
 
   useEffect(() => {
     if (!shouldFocusHeading.current) return;
 
-    shouldFocusHeading.current = false;
-
     const heading = headingRefs.current[mode];
 
     if (!heading) return;
 
-    heading.focus({ preventScroll: true });
-    heading.scrollIntoView({
-      behavior: reduceMotion ? "instant" : "smooth",
-      block: "start",
-      inline: "nearest",
+    // Let the click and the newly active form finish updating before focus moves.
+    const frame = requestAnimationFrame(() => {
+      shouldFocusHeading.current = false;
+      heading.focus({ preventScroll: true });
+      heading.scrollIntoView({
+        behavior: reduceMotion ? "instant" : "smooth",
+        block: "start",
+        inline: "nearest",
+      });
     });
+
+    return () => cancelAnimationFrame(frame);
   }, [mode, reduceMotion]);
 
   return (
@@ -60,10 +59,7 @@ export default function AuthPreviewPage() {
       />
 
       <div className={styles.preview} data-mode={mode}>
-        <section
-          className={styles.formPanel}
-          style={{ display: "grid" }}
-        >
+        <section className={styles.formPanel} style={{ display: "grid" }}>
           {(["login", "signup"] as const).map((formMode) => {
             const active = mode === formMode;
             const loginForm = formMode === "login";
@@ -91,9 +87,7 @@ export default function AuthPreviewPage() {
                   }}
                   tabIndex={-1}
                 >
-                  {loginForm
-                    ? "ورود به کاوین"
-                    : "ساخت حساب کاربری"}
+                  {loginForm ? "ورود به کاوین" : "ساخت حساب کاربری"}
                 </h2>
 
                 <p className={styles.description}>
@@ -143,9 +137,7 @@ export default function AuthPreviewPage() {
         <section className={styles.welcomePanel}>
           <PreviewMark isLogin={isLogin} />
 
-          <h2>
-            {isLogin ? "اولین بارته اینجایی؟" : "خوش برگشتی!"}
-          </h2>
+          <h2>{isLogin ? "اولین بارته اینجایی؟" : "خوش برگشتی!"}</h2>
 
           <p>
             {isLogin

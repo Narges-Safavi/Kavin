@@ -149,12 +149,26 @@
 
 @media (prefers-color-scheme: dark) {
   .preview {
-    --surface: #182b23;
-    --foreground: #f0f3eb;
-    --muted: #b4c3b8;
-    --border: #42594c;
+    --surface: #1c2b25;
+    --foreground: #f2f4ed;
+    --muted: #b9c7bd;
+    --border: #52695c;
+    --danger: #ffaaa2;
+
+    --preview-input: #2a3d32;
+    --preview-action: #d8e8b4;
+    --preview-action-hover: #e5efce;
+    --preview-action-text: #173e30;
+    --preview-disabled: #34483d;
+    --preview-disabled-text: #b8c4bb;
 
     color-scheme: dark;
+  }
+
+  .form input {
+    background: var(--preview-input);
+    color: var(--foreground);
+    caret-color: var(--preview-action);
   }
 
   .form input::placeholder {
@@ -163,20 +177,44 @@
   }
 
   .form input:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
+    outline: 2px solid var(--preview-action);
+    outline-offset: 3px;
+  }
+
+  .form button[type="submit"]:not(:disabled) {
+    background: var(--preview-action);
+    color: var(--preview-action-text);
+  }
+
+  .form button[type="submit"]:not(:disabled):hover {
+    background: var(--preview-action-hover);
+  }
+
+  .form button[type="submit"]:focus-visible {
+    outline: 2px solid var(--preview-action);
+    outline-offset: 4px;
+  }
+
+  .form button[type="submit"]:disabled {
+    background: var(--preview-disabled);
+    color: var(--preview-disabled-text);
+    border-color: var(--border);
+    opacity: 1;
+    cursor: not-allowed;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .formPanel,
   .welcomePanel,
-  .switchButton {
+  .switchButton,
+  .form button {
     transition: none;
   }
 
   .switchButton:hover,
-  .switchButton:active {
+  .switchButton:active,
+  .form button:hover:not(:disabled) {
     transform: none;
   }
 }
