@@ -12,6 +12,7 @@
 
 .formPanel {
   min-width: 0;
+  min-height: 440px;
   padding: 32px;
 }
 
@@ -79,7 +80,6 @@
   .formPanel,
   .welcomePanel {
     padding: 24px;
-    min-height: 440px;
   }
 }
 
@@ -102,28 +102,5 @@
   .formPanel,
   .welcomePanel {
     transition: none;
-  }
-}
-@keyframes mobile-form-enter {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@media (max-width: 600px) {
-  .formContent {
-    animation: mobile-form-enter 220ms ease-out;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .formContent {
-    animation: none;
   }
 }

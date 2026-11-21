@@ -1,6 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+} from "motion/react";
 import Container from "@/components/ui/Container";
 import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
@@ -9,11 +14,12 @@ import styles from "./auth-preview.module.css";
 
 export default function AuthPreviewPage() {
   const [mode, setMode] = useState<"login" | "signup">("login");
+  const reduceMotion = useReducedMotion();
 
   const isLogin = mode === "login";
 
   function toggleMode() {
-    setMode(isLogin ? "signup" : "login");
+    setMode((current) => (current === "login" ? "signup" : "login"));
   }
 
   return (
@@ -25,49 +31,60 @@ export default function AuthPreviewPage() {
 
       <div className={styles.preview} data-mode={mode}>
         <section className={styles.formPanel}>
-          <div key={mode} className={styles.formContent}>
-            <h2>{isLogin ? "ورود به کاوین" : "ساخت حساب کاربری"}</h2>
-
-            <p className={styles.description}>
-              {isLogin
-                ? "برای ادامه، وارد حساب خودت شو."
-                : "برای شروع، حساب خودت را بساز."}
-            </p>
-
-            <form
-              className={styles.form}
-              onSubmit={(event) => event.preventDefault()}
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={mode}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{
+                duration: reduceMotion ? 0 : 0.2,
+                ease: "easeInOut",
+              }}
             >
-              <Input
-                id="preview-username"
-                label="نام کاربری"
-                type="text"
-                autoComplete="off"
-              />
+              <h2>{isLogin ? "ورود به کاوین" : "ساخت حساب کاربری"}</h2>
 
-              {!isLogin && (
+              <p className={styles.description}>
+                {isLogin
+                  ? "برای ادامه، وارد حساب خودت شو."
+                  : "برای شروع، حساب خودت را بساز."}
+              </p>
+
+              <form
+                className={styles.form}
+                onSubmit={(event) => event.preventDefault()}
+              >
                 <Input
-                  id="preview-email"
-                  label="ایمیل — اختیاری"
-                  type="email"
+                  id="preview-username"
+                  label="نام کاربری"
+                  type="text"
                   autoComplete="off"
                 />
-              )}
 
-              <Input
-                id="preview-password"
-                label="رمز عبور"
-                type="password"
-                autoComplete="new-password"
-              />
+                {!isLogin && (
+                  <Input
+                    id="preview-email"
+                    label="ایمیل — اختیاری"
+                    type="email"
+                    autoComplete="off"
+                  />
+                )}
 
-              <Button type="submit" disabled>
-                {isLogin
-                  ? "ورود — نمونهٔ نمایشی"
-                  : "ثبت‌نام — نمونهٔ نمایشی"}
-              </Button>
-            </form>
-          </div>
+                <Input
+                  id="preview-password"
+                  label="رمز عبور"
+                  type="password"
+                  autoComplete="new-password"
+                />
+
+                <Button type="submit" disabled>
+                  {isLogin
+                    ? "ورود — نمونهٔ نمایشی"
+                    : "ثبت‌نام — نمونهٔ نمایشی"}
+                </Button>
+              </form>
+            </motion.div>
+          </AnimatePresence>
         </section>
 
         <section className={styles.welcomePanel}>
