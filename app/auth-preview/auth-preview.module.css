@@ -1,0 +1,129 @@
+.preview {
+  max-width: 880px;
+  margin: 32px auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.formPanel {
+  min-width: 0;
+  padding: 32px;
+}
+
+.formPanel h2 {
+  margin-bottom: 8px;
+}
+
+.description {
+  margin-bottom: 24px;
+  color: var(--muted);
+}
+
+.form {
+  display: grid;
+  gap: 16px;
+}
+
+.welcomePanel {
+  min-width: 0;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  text-align: center;
+  color: var(--surface);
+  background: var(--primary);
+}
+
+.welcomePanel h2 {
+  color: inherit;
+}
+
+.welcomePanel p {
+  max-width: 28ch;
+  line-height: 1.8;
+}
+
+.switchButton {
+  min-height: var(--control-height);
+  padding: 8px 24px;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.switchButton:hover {
+  background: var(--primary-hover);
+}
+
+.switchButton:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+@media (max-width: 600px) {
+  .preview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .formPanel,
+  .welcomePanel {
+    padding: 24px;
+    min-height: 440px;
+  }
+}
+
+@media (min-width: 601px) {
+  .formPanel,
+  .welcomePanel {
+    transition: transform 400ms ease-in-out;
+  }
+
+  .preview[data-mode="signup"] .formPanel {
+    transform: translateX(-100%);
+  }
+
+  .preview[data-mode="signup"] .welcomePanel {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .formPanel,
+  .welcomePanel {
+    transition: none;
+  }
+}
+@keyframes mobile-form-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 600px) {
+  .formContent {
+    animation: mobile-form-enter 220ms ease-out;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .formContent {
+    animation: none;
+  }
+}
