@@ -26,7 +26,8 @@ The owner is a junior front-end developer who is still learning. Always reply in
 Done: shared API client, Django login/signup, HttpOnly cookie, navbar session state, API-backed home/list/detail, availability, booking, my-bookings and cancellation.
 Done: server quote with loading/error/retry and stale-response protection; server-side filters synchronized with URL; booking images from the spaces API with fallback.
 Done: obsolete local booking helpers removed. lib/data.ts retains shared types and the sample catalog for design-system and tests. Forgot-password explicitly reports unavailable service without fake success.
-Tests: default mocked Playwright suite has 35 discovered tests; separate real-Django integration suite uses disposable SQLite and has 8 discovered tests. Discovery is not a passing run; see QA.md for evidence and limits.
+Done: shared auth layout serves real login/signup; homepage visual design includes the approved decorative hero, curved desktop booking guide and vertical mobile steps. Dark mode remains scoped to the auth panel.
+Tests: mocked UI tests and real-Django integration tests are separate. On December 6, 9 existing integration scenarios and the new UI signup scenario passed in separate runs against local Django with disposable SQLite. This is not a full-suite run on the latest commit; see QA.md for dated evidence and limits.
 Remaining:
 - Forgot-password has no backend endpoint; coordinate with Saeed.
 - My-bookings fetches at most 100 records; inactive spaces may have no catalog image.
@@ -42,7 +43,7 @@ Remaining:
 
 <!-- BEGIN:nextjs-agent-rules -->
 
-# This is NOT the Next.js you know
+## This is NOT the Next.js you know
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
 
