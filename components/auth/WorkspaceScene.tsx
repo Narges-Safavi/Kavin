@@ -2,19 +2,14 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import styles from "./PreviewMark.module.css";
+import styles from "./WorkspaceScene.module.css";
 
-type PreviewMarkProps = {
-  isLogin: boolean;
-};
-
-export default function PreviewMark({ isLogin }: PreviewMarkProps) {
+export default function WorkspaceScene() {
   const [nightReady, setNightReady] = useState(false);
 
   return (
     <div
       className={styles.scene}
-      data-form={isLogin ? "login" : "signup"}
       data-night-ready={nightReady}
       aria-hidden="true"
     >

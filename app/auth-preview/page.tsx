@@ -2,12 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import PreviewMark from "./PreviewMark";
+import WorkspaceScene from "@/components/auth/WorkspaceScene";
 import Container from "@/components/ui/Container";
 import PageHeader from "@/components/ui/PageHeader";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
-import styles from "./auth-preview.module.css";
+import styles from "@/components/auth/AuthPanel.module.css";
 
 type FormMode = "login" | "signup";
 
@@ -135,7 +135,7 @@ export default function AuthPreviewPage() {
         </section>
 
         <section className={styles.welcomePanel}>
-          <PreviewMark isLogin={isLogin} />
+          <WorkspaceScene />
 
           <h2>{isLogin ? "اولین بارته اینجایی؟" : "خوش برگشتی!"}</h2>
 

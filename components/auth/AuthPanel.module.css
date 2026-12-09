@@ -34,6 +34,37 @@
   gap: 16px;
 }
 
+.liveFormPanel {
+  min-height: 640px;
+}
+
+.liveContent h1 {
+  font-size: 1.6rem;
+  line-height: 1.6;
+  color: var(--foreground);
+}
+
+.liveContent > p {
+  color: var(--muted);
+}
+
+.liveContent > p a {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.liveContent > form {
+  display: grid;
+  gap: 16px;
+  margin: 8px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+
 .welcomePanel {
   position: relative;
   isolation: isolate;
@@ -130,6 +161,10 @@
     min-height: 380px;
     padding: 28px 24px;
   }
+
+  .liveFormPanel {
+    min-height: 600px;
+  }
 }
 
 @media (min-width: 601px) {
@@ -154,6 +189,7 @@
     --muted: #b9c7bd;
     --border: #52695c;
     --danger: #ffaaa2;
+    --danger-soft: #432c29;
 
     --preview-input: #2a3d32;
     --preview-action: #d8e8b4;

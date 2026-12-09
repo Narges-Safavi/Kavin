@@ -44,6 +44,7 @@ export default function LoginForm() {
       <Input
         id="username"
         type="text"
+        autoComplete="username"
         label="نام کاربری"
         error={errors.username?.message}
         {...register("username")}
@@ -51,6 +52,7 @@ export default function LoginForm() {
       <Input
         id="password"
         type="password"
+        autoComplete="current-password"
         label="رمز عبور"
         error={errors.password?.message}
         {...register("password")}
