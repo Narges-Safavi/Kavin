@@ -120,6 +120,7 @@ export default function Navbar() {
             </Link>
           ))}
         </nav>
+        <div className="nav-user-actions">
         <div className="nav-actions">
           <Link
             className="button button-secondary nav-bookings"
@@ -172,6 +173,7 @@ export default function Navbar() {
           {logoutError && (
             <span role="alert">خروج انجام نشد. دوباره تلاش کنید.</span>
           )}
+        </div>
         </div>
       </div>
     </header>
