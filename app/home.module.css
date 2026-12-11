@@ -91,26 +91,6 @@
   color: white;
   text-shadow: 0 1px 5px #142c22;
 }
-.home :global(.space-card) {
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-.home :global(.space-image-link) {
-  border-radius: 12px;
-  aspect-ratio: 4 / 3;
-  height: auto;
-}
-.home :global(.space-card-body) {
-  padding: 20px 0;
-}
-.home :global(.space-card-tag) {
-  display: none;
-}
-.home :global(.space-card-bottom) {
-  border-top: 1px solid var(--border);
-}
 .bookingGuide {
   display: grid;
   grid-template-columns: minmax(240px, 0.95fr) 2.5fr;
