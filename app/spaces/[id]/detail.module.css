@@ -1,0 +1,74 @@
+.page :global(.detail-title) {
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 32px;
+  padding-block: 32px;
+}
+.page :global(.detail-title) h1 {
+  font-size: clamp(28px, 3vw, 42px);
+  line-height: 1.5;
+}
+.page :global(.detail-title) p {
+  flex-wrap: wrap;
+}
+.page :global(.detail-photo) {
+  border-radius: 12px;
+}
+.page :global(.detail-facts) {
+  background: var(--primary-soft);
+  border-bottom: 0;
+  border-radius: var(--radius-sm);
+  margin-block: 20px 8px;
+}
+.page :global(.detail-section) h2 {
+  font-size: 21px;
+}
+.page :global(.detail-section) > p {
+  color: var(--foreground);
+  font-size: 14px;
+}
+.page :global(.amenities-grid) {
+  color: var(--foreground);
+}
+.page :global(.booking-card) {
+  border-radius: 12px;
+  box-shadow: none;
+  border-top: 3px solid var(--primary);
+}
+.page :global(.booking-heading) {
+  padding-bottom: 24px;
+  margin-bottom: 24px;
+}
+.page :global(.booking-rate) {
+  flex-wrap: wrap;
+  color: var(--primary-hover);
+}
+.page :global(.booking-heading) p {
+  font-size: 12px;
+  line-height: 1.9;
+}
+.page :global(.booking-summary) {
+  background: var(--primary-soft);
+  padding: 16px;
+  border-radius: var(--radius-sm);
+}
+.page :global(.demo-note) {
+  background: transparent;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  padding-inline: 0;
+}
+@media (max-width: 600px) {
+  .page :global(.detail-title) {
+    margin-bottom: 24px;
+    padding-block: 24px;
+  }
+  .page :global(.detail-facts) {
+    padding-block: 20px;
+  }
+  .page :global(.detail-section) h2 {
+    font-size: 19px;
+  }
+  .page :global(.detail-section) > p {
+    font-size: 13px;
+  }
+}
