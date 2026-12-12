@@ -7,6 +7,7 @@ import { formatNumber } from "@/lib/date";
 import ReservationForm from "@/components/ReservationForm";
 import Container from "@/components/ui/Container";
 import Icon, { type IconName } from "@/components/ui/Icon";
+import styles from "./detail.module.css";
 
 // فضاها از API می‌آیند، پس صفحه هر بار تازه ساخته می‌شود.
 export const dynamic = "force-dynamic";
@@ -26,7 +27,7 @@ export default async function SpaceDetailPage({
     "coffee",
   ];
   return (
-    <Container className="detail-page">
+    <Container className={`detail-page ${styles.page}`}>
       <nav className="breadcrumbs" aria-label="مسیر صفحه">
         <Link href="/">خانه</Link>
         <Icon name="chevron" size={13} />
