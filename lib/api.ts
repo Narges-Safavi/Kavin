@@ -51,9 +51,22 @@ export async function apiRequest<T>(
     response = await fetch(`${options.baseUrl ?? BASE_URL}${path}`, {
       method: options.method ?? "GET",
       headers,
-      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      cache: "no-store",
+      signal: AbortSignal.timeout(15000),
+      body:
+        options.body === undefined ? undefined : JSON.stringify(options.body),
     });
-  } catch {
+  } catch (error) {
+    if (
+      error instanceof Error &&
+      (error.name === "TimeoutError" || error.name === "AbortError")
+    ) {
+      throw new ApiError(
+        504,
+        "request_timeout",
+        "پاسخ سرور طول کشید. وضعیت رزروها را بررسی کنید و دوباره تلاش کنید.",
+      );
+    }
     throw new ApiError(
       0,
       "network_error",
@@ -80,5 +93,12 @@ export async function apiRequest<T>(
     );
   }
 
+  if (data === null) {
+    throw new ApiError(
+      502,
+      "invalid_response",
+      "پاسخ سرور معتبر نیست. دوباره تلاش کنید.",
+    );
+  }
   return data as T;
 }

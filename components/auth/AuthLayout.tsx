@@ -8,7 +8,11 @@ import Container from "@/components/ui/Container";
 import WorkspaceScene from "./WorkspaceScene";
 import styles from "./AuthPanel.module.css";
 
-export default function AuthLayout({ children }: { children: React.ReactNode }) {
+export default function AuthLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const pathname = usePathname();
   const isLogin = pathname === "/login";
   const reduceMotion = useReducedMotion();
@@ -34,11 +38,14 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
   return (
     <Container className="section">
       <div className={styles.preview} data-mode={isLogin ? "login" : "signup"}>
-        <section ref={formPanel} className={`${styles.formPanel} ${styles.liveFormPanel}`}>
+        <section
+          ref={formPanel}
+          className={`${styles.formPanel} ${styles.liveFormPanel}`}
+        >
           <motion.div
             key={pathname}
             className={`${styles.form} ${styles.liveContent}`}
-            initial={reduceMotion ? false : { opacity: 0 }}
+            initial={false}
             animate={{ opacity: 1 }}
             transition={{ duration: reduceMotion ? 0 : 0.25 }}
           >
@@ -48,8 +55,16 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <section className={styles.welcomePanel}>
           <WorkspaceScene />
           <h2>{isLogin ? "اولین بارته اینجایی؟" : "خوش برگشتی!"}</h2>
-          <p>{isLogin ? "برای روز کاری بعدی‌ات، یک جای خوب پیدا کن." : "وارد حسابت شو و رزروهایت را مدیریت کن."}</p>
-          <Link href={isLogin ? "/signup" : "/login"} scroll={false} className={styles.switchButton}>
+          <p>
+            {isLogin
+              ? "برای روز کاری بعدی‌ات، یک جای خوب پیدا کن."
+              : "وارد حسابت شو و رزروهایت را مدیریت کن."}
+          </p>
+          <Link
+            href={isLogin ? "/signup" : "/login"}
+            scroll={false}
+            className={styles.switchButton}
+          >
             {isLogin ? "ساخت حساب کاربری" : "ورود به حساب"}
           </Link>
         </section>

@@ -1,7 +1,10 @@
 from django.urls import path
 from . import views
+from .password_reset import ResetRequestView, ResetConfirmView
 
 urlpatterns = [
+    path("auth/password-reset/", ResetRequestView.as_view(), name="password-reset"),
+    path("auth/password-reset/confirm/", ResetConfirmView.as_view(), name="password-reset-confirm"),
     path("auth/register/", views.RegisterView.as_view(), name="register"),
     path("auth/login/", views.LoginView.as_view(), name="login"),
     path("auth/me/", views.MeView.as_view(), name="me"),

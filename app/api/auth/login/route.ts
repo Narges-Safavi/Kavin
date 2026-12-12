@@ -1,3 +1,4 @@
+import { rejectCrossOrigin } from "@/lib/session";
 import { NextRequest, NextResponse } from "next/server";
 import { apiRequest } from "@/lib/api";
 import {
@@ -8,6 +9,8 @@ import {
 } from "@/lib/session";
 
 export async function POST(request: NextRequest) {
+  const denied = rejectCrossOrigin(request);
+  if (denied) return denied;
   try {
     const body = await request.json();
     const result = await apiRequest<DjangoAuthResponse>("/auth/login/", {

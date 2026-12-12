@@ -14,6 +14,8 @@ from rest_framework.views import APIView
 
 from . import serializers as s, services
 from .models import Booking, Space
+from .search import filter_spaces
+from .throttles import LoginAccountThrottle
 
 ERROR = s.ErrorSerializer
 
@@ -47,7 +49,7 @@ class RegisterView(APIView):
 class LoginView(APIView):
     permission_classes = [AllowAny]
     authentication_classes = []
-    throttle_classes = [ScopedRateThrottle]
+    throttle_classes = [ScopedRateThrottle, LoginAccountThrottle]
     throttle_scope = "login"
 
     def get_authenticate_header(self, request):
@@ -91,7 +93,7 @@ class SpaceListView(PublicSpaceView, generics.ListAPIView):
         data = parsed(s.SpaceQuerySerializer, self.request.query_params)
         qs = super().get_queryset()
         if text := data.get("search"):
-            qs = qs.filter(Q(name__icontains=text) | Q(description__icontains=text) | Q(location__icontains=text))
+            qs = filter_spaces(qs, text)
         if "type" in data:
             qs = qs.filter(type=data["type"])
         if "minCapacity" in data:

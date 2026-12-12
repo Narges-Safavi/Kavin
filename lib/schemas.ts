@@ -39,7 +39,8 @@ export function createReservationSchema(capacity: number) {
         });
       if (
         isValidDateString(data.date) &&
-        new Date(`${data.date}T${data.startTime}:00`).getTime() <= Date.now()
+        new Date(`${data.date}T${data.startTime}:00+03:30`).getTime() <=
+          Date.now()
       )
         ctx.addIssue({
           code: "custom",
@@ -73,7 +74,10 @@ export const signupSchema = z
       z.literal(""),
       z.string().email("لطفا ایمیل معتبر وارد کنید."),
     ]),
-    password: z.string().min(6, "رمز حداقل ۶ کاراکتر است."),
+    password: z
+      .string()
+      .min(8, "رمز حداقل ۸ کاراکتر است.")
+      .max(128, "رمز حداکثر ۱۲۸ کاراکتر است."),
     confirmPassword: z.string(),
   })
   .refine((data) => data.password === data.confirmPassword, {

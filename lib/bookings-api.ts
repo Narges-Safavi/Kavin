@@ -75,12 +75,21 @@ export function createBooking(spaceId: string, data: ReservationFormData) {
   });
 }
 
-// تا ۱۰۰ رزرو آخر؛ برای الان کافی است.
+// Build every URL locally. Never forward a token to a pagination URL from the API.
 export async function getMyBookings(): Promise<ApiBooking[]> {
-  const page = await apiRequest<BookingPage>("/bookings?pageSize=100", {
-    baseUrl: PROXY,
-  });
-  return page.results;
+  const bookings: ApiBooking[] = [];
+  let pageNumber = 1;
+  let hasNext: boolean;
+  do {
+    const page = await apiRequest<BookingPage>(
+      `/bookings?pageSize=100${pageNumber === 1 ? "" : `&page=${pageNumber}`}`,
+      { baseUrl: PROXY },
+    );
+    bookings.push(...page.results);
+    hasNext = page.next !== null;
+    pageNumber += 1;
+  } while (hasNext);
+  return bookings;
 }
 
 export function cancelBooking(id: string) {

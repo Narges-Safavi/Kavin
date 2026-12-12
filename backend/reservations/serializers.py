@@ -2,6 +2,10 @@ import re
 
 from django.contrib.auth import authenticate, get_user_model, password_validation
 from django.core.exceptions import ValidationError as DjangoValidationError
+from datetime import timedelta
+
+from django.conf import settings
+from django.db import transaction
 from django.utils import timezone
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
@@ -54,6 +58,9 @@ class RegisterSerializer(serializers.ModelSerializer):
         model = User
         fields = ("username", "email", "password")
 
+    def validate_username(self, value):
+        return User.normalize_username(value)
+
     def validate(self, attrs):
         try:
             password_validation.validate_password(attrs["password"], User(username=attrs["username"], email=attrs.get("email", "")))
@@ -83,8 +90,14 @@ class AuthSerializer(serializers.Serializer):
 
 
 def auth_payload(user):
-    token, _ = Token.objects.get_or_create(user=user)
-    return AuthSerializer({"token": token.key, "user": user}).data
+    # Lock the account so simultaneous login/registration cannot race token renewal.
+    with transaction.atomic():
+        User.objects.select_for_update().get(pk=user.pk)
+        token, _ = Token.objects.get_or_create(user=user)
+        if token.created + timedelta(seconds=settings.KAVIN_TOKEN_TTL_SECONDS) <= timezone.now():
+            token.delete()
+            token = Token.objects.create(user=user)
+        return AuthSerializer({"token": token.key, "user": user}).data
 
 
 class SpaceSerializer(serializers.ModelSerializer):

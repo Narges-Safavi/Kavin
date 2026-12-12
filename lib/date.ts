@@ -10,10 +10,29 @@ export function isValidDateString(value: string): boolean {
 export function parseDateString(value: string): Date | undefined {
   return isValidDateString(value) ? new Date(`${value}T12:00:00`) : undefined;
 }
-export const getTodayLocal = () => formatDateToString(new Date());
+const businessClock = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Asia/Tehran",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+function clockParts() {
+  return Object.fromEntries(
+    businessClock
+      .formatToParts(new Date())
+      .map(({ type, value }) => [type, value]),
+  );
+}
+export function getTodayLocal(): string {
+  const { year, month, day } = clockParts();
+  return `${year}-${month}-${day}`;
+}
 export function getCurrentTimeLocal(): string {
-  const now = new Date();
-  return `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  const { hour, minute } = clockParts();
+  return `${hour}:${minute}`;
 }
 export function formatPersianDate(value: string, full = false): string {
   return (

@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { apiRequest } from "@/lib/api";
-import { SESSION_COOKIE, errorResponse } from "@/lib/session";
+import {
+  SESSION_COOKIE,
+  errorResponse,
+  rejectCrossOrigin,
+} from "@/lib/session";
 
 // فقط این بخش‌های API از مرورگر قابل دسترسی‌اند.
 const ALLOWED = new Set(["spaces", "bookings"]);
@@ -12,6 +16,10 @@ async function forward(
   context: Context,
   method: "GET" | "POST",
 ) {
+  if (method === "POST") {
+    const denied = rejectCrossOrigin(request);
+    if (denied) return denied;
+  }
   const { path } = await context.params;
   const invalid =
     !ALLOWED.has(path[0]) || path.some((part) => part === "." || part === "..");

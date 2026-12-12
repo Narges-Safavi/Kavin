@@ -54,10 +54,14 @@ else:
         "TEST": {"NAME": BASE_DIR / "test_kavin.sqlite3"} if os.getenv("KAVIN_TEST_SQLITE_FILE") == "1" else {},
     }}
 AUTH_PASSWORD_VALIDATORS = [{"NAME": "django.contrib.auth.password_validation." + name} for name in (
-    "UserAttributeSimilarityValidator", "MinimumLengthValidator",
+    "UserAttributeSimilarityValidator",
     "CommonPasswordValidator", "NumericPasswordValidator",
-)]
-LANGUAGE_CODE = "en-us"
+)] + [{"NAME": "reservations.password_validation.PersianMinimumLengthValidator"}]
+LANGUAGE_CODE = "fa"
+USE_I18N = True
+KAVIN_TOKEN_TTL_SECONDS = int(os.getenv("KAVIN_TOKEN_TTL_SECONDS", "604800"))
+if KAVIN_TOKEN_TTL_SECONDS <= 0:
+    raise ImproperlyConfigured("KAVIN_TOKEN_TTL_SECONDS must be positive.")
 TIME_ZONE = "Asia/Tehran"
 USE_TZ = True
 STATIC_URL = "/static/"
@@ -68,10 +72,10 @@ CSRF_COOKIE_SECURE = not DEBUG
 SECURE_SSL_REDIRECT = not DEBUG
 
 REST_FRAMEWORK = {
-    "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework.authentication.TokenAuthentication"],
+    "DEFAULT_AUTHENTICATION_CLASSES": ["reservations.authentication.ExpiringTokenAuthentication"],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
-    "DEFAULT_THROTTLE_RATES": {"login": "20/min", "register": "10/min"},
+    "DEFAULT_THROTTLE_RATES": {"login": "20/min", "register": "10/min", "login_account": "10/min", "password_reset": "5/hour", "password_reset_confirm": "10/min"},
     "EXCEPTION_HANDLER": "reservations.errors.exception_handler",
 }
 SPECTACULAR_SETTINGS = {
@@ -80,3 +84,14 @@ SPECTACULAR_SETTINGS = {
     "SERVE_INCLUDE_SCHEMA": False, "SWAGGER_UI_DIST": "SIDECAR",
     "SWAGGER_UI_FAVICON_HREF": "SIDECAR",
 }
+
+KAVIN_PASSWORD_RESET_URL = os.getenv("KAVIN_PASSWORD_RESET_URL", "")
+PASSWORD_RESET_TIMEOUT = 3600
+EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+EMAIL_HOST = os.getenv("KAVIN_EMAIL_HOST", "")
+EMAIL_PORT = int(os.getenv("KAVIN_EMAIL_PORT", "587"))
+EMAIL_USE_TLS = os.getenv("KAVIN_EMAIL_USE_TLS", "1") == "1"
+EMAIL_HOST_USER = os.getenv("KAVIN_EMAIL_USER", "")
+EMAIL_HOST_PASSWORD = os.getenv("KAVIN_EMAIL_PASSWORD", "")
+EMAIL_TIMEOUT = 10
+DEFAULT_FROM_EMAIL = os.getenv("KAVIN_FROM_EMAIL", "noreply@localhost")

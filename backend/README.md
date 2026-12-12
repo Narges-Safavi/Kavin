@@ -88,6 +88,27 @@ $env:KAVIN_TEST_SQLITE_FILE = "1"
 
 برای نمونه، اگر فرانت روی ۳۰۰۴ اجراست، قبل از اجرای Django بزن: `$env:KAVIN_CORS_ORIGINS = "http://localhost:3004,http://127.0.0.1:3004"`. اگر پورت ۸۰۰۰ اشغال است، مثلاً روی ۸۰۱۰ اجرا کن و آدرس API فرانت را هم با آن پورت تنظیم کن.
 
-برای محیط اشتراکی PostgreSQL را تنظیم کن و `migrate` را روی دیتابیس همان محیط اجرا کن. در استقرار واقعی HTTPS، سرور WSGI، سرو فایل‌های `collectstatic` و تنظیم دامنه و CORS لازم‌اند. پشت reverse proxy باید تشخیص HTTPS در Django درست تنظیم شود تا redirect تکراری نشود. `runserver` و `seed_demo` برای توسعه‌اند. این تحویل شامل پرداخت، پیامک، ارسال ایمیل، بازیابی رمز یا اتصال فرانت نیست.
+برای محیط اشتراکی PostgreSQL را تنظیم کن و `migrate` را روی دیتابیس همان محیط اجرا کن. در استقرار واقعی HTTPS، سرور WSGI، سرو فایل‌های `collectstatic` و تنظیم دامنه و CORS لازم‌اند. پشت reverse proxy باید تشخیص HTTPS در Django درست تنظیم شود تا redirect تکراری نشود. `runserver` و `seed_demo` برای توسعه‌اند. این تحویل شامل پرداخت، پیامک، ارسال ایمیل، راستی‌آزمایی تحویل ایمیل در محیط واقعی نیست.
 
 </div>
+
+## استقرار بک‌اند
+
+برای محیط عملیاتی، `DJANGO_SETTINGS_MODULE=config.production` را روی سرویس WSGI بگذار. این تنظیمات با PostgreSQL و کلید تصادفی حداقل ۵۰ کاراکتری اجرا می‌شود. `KAVIN_DB_NAME`، `KAVIN_DB_USER`، `KAVIN_DB_PASSWORD`، `KAVIN_DB_HOST` و `KAVIN_ALLOWED_HOSTS` را در محیط سرویس تنظیم کن. برای دیتابیس راه دور، حالت TLS مناسب زیرساخت را با `KAVIN_DB_SSLMODE` انتخاب کن. آدرس API که Next استفاده می‌کند باید از مسیر HTTPS به Django برسد تا عملیات POST با redirect تغییر روش ندهد. `KAVIN_PUBLIC_ORIGIN` در سرویس Next باید Origin عمومی فرانت (مثل `https://kavin.example`) باشد.
+
+قبل از راه‌اندازی، با همین تنظیمات دستورهای زیر را اجرا کن:
+
+```text
+python manage.py migrate --noinput
+python manage.py createcachetable
+python manage.py collectstatic --noinput
+python manage.py check --deploy --fail-level ERROR
+```
+
+گسترش HSTS به زیردامنه‌ها و preload را فقط پس از تأیید HTTPS همهٔ زیردامنه‌ها با `KAVIN_HSTS_SUBDOMAINS=1` و `KAVIN_HSTS_PRELOAD=1` فعال کن. سرویس WSGI را با `config.wsgi:application` پشت پراکسی HTTPS اجرا کن. فقط وقتی پراکسی تحت کنترل تو هدر `X-Forwarded-Proto` ورودی را حذف و مقدار معتبر خودش را قرار می‌دهد، `KAVIN_TRUST_PROXY_HTTPS=1` تنظیم کن. فایل‌های `staticfiles/` را روی مسیر `/static/` سرو کن. کش دیتابیس محدودیت‌های درخواست را میان پردازه‌های Django مشترک می‌کند. در پراکسی عمومی برای مسیرهای ورود و بازیابی، محدودیت درخواست بر اساس IP کاربر و محدودیت اندازهٔ بدنه بگذار. محدودیت داخلی DRF تقریبی است و پشت Next سهمیه‌های IP ممکن است مشترک باشند.
+
+نشست API به‌صورت پیش‌فرض هفت روز اعتبار دارد (`KAVIN_TOKEN_TTL_SECONDS`). کاربرانی که توکنشان پیش از این صادر شده و از عمر آن بیشتر گذشته باید دوباره وارد شوند. ورود پس از انقضا توکن تازه صادر می‌کند. خروج یا تغییر رمز توکن حساب را باطل می‌کند.
+
+برای بازیابی رمز، روی Django مقدار `KAVIN_PASSWORD_RESET_URL=https://kavin.example/reset-password`، `KAVIN_EMAIL_HOST`، `KAVIN_EMAIL_PORT`، `KAVIN_EMAIL_USE_TLS`، `KAVIN_EMAIL_USER`، `KAVIN_EMAIL_PASSWORD` و `KAVIN_FROM_EMAIL` را طبق سرویس ایمیل تنظیم کن. روی Next مقدار `KAVIN_PASSWORD_RESET_ENABLED=1` را بگذار. لینک یک ساعت اعتبار دارد. دریافت ایمیل واقعی باید در staging امتحان شود. ارسال ایمیل هم‌زمان است و خطای تحویل در لاگ سرویس ثبت می‌شود. در تست خودکار از صندوق ایمیل حافظه‌ای استفاده می‌شود.
+
+قبل از انتشار روی میزبان مقصد، مسیر ثبت‌نام، بازیابی، رزرو و لغو را از پشت HTTPS بررسی کن و تهیه و بازگردانی نسخهٔ پشتیبان PostgreSQL را در محیط آزمایشی تمرین کن.
