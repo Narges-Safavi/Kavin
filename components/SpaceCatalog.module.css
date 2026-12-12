@@ -1,0 +1,20 @@
+.catalog :global(.space-card) {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.catalog :global(.space-image-link) {
+  border-radius: 12px;
+  aspect-ratio: 4 / 3;
+  height: auto;
+}
+.catalog :global(.space-card-body) {
+  padding: 20px 0;
+}
+.catalog :global(.space-card-tag) {
+  display: none;
+}
+.catalog :global(.space-card-bottom) {
+  border-top: 1px solid var(--border);
+}

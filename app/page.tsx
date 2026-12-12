@@ -5,6 +5,7 @@ import Icon from "@/components/ui/Icon";
 import { getSpaces } from "@/lib/spaces";
 import type { Space } from "@/lib/data";
 import styles from "./home.module.css";
+import catalogStyles from "@/components/SpaceCatalog.module.css";
 
 // فضاها از API می‌آیند، پس صفحه هر بار تازه ساخته می‌شود.
 export const dynamic = "force-dynamic";
@@ -17,7 +18,7 @@ export default async function Home() {
     // اگر سرور در دسترس نبود، صفحه‌ی اصلی بدون کارت فضاها هم باز می‌شود.
   }
   return (
-    <div className={styles.home}>
+    <div className={`${styles.home} ${catalogStyles.catalog}`}>
       <section className={`hero ${styles.hero}`} aria-labelledby="home-title">
         <div className={styles.heroImage} aria-hidden="true">
           <Image
