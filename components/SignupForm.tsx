@@ -57,6 +57,7 @@ export default function SignupForm() {
       <Input
         id="username"
         type="text"
+        autoComplete="username"
         label="نام کاربری"
         error={errors.username?.message}
         {...register("username")}
@@ -64,6 +65,7 @@ export default function SignupForm() {
       <Input
         id="email"
         type="email"
+        autoComplete="email"
         label="ایمیل (اختیاری)"
         error={errors.email?.message}
         {...register("email")}
@@ -71,6 +73,7 @@ export default function SignupForm() {
       <Input
         id="password"
         type="password"
+        autoComplete="new-password"
         label="رمز عبور"
         error={errors.password?.message}
         {...register("password")}
@@ -78,6 +81,7 @@ export default function SignupForm() {
       <Input
         id="confirmPassword"
         type="password"
+        autoComplete="new-password"
         label="تکرار رمز عبور"
         error={errors.confirmPassword?.message}
         {...register("confirmPassword")}

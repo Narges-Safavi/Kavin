@@ -1,0 +1,329 @@
+.home {
+  background: var(--background);
+}
+.home .hero {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  padding: 0;
+  background: #142c22;
+  color: var(--background);
+  overflow: hidden;
+  border-bottom: 1px solid var(--border);
+}
+.heroImage {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+.heroImage img {
+  object-fit: cover;
+  object-position: center;
+}
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 40%,
+    rgb(12 27 19 / 12%) 65%,
+    rgb(12 27 19 / 30%) 100%
+  );
+}
+.heroInner {
+  min-height: 690px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding-block: 64px 90px;
+}
+.heroCopy {
+  width: 47%;
+}
+.eyebrow {
+  font-size: 13px;
+  color: #dce5db;
+}
+.home .hero h1 {
+  font-size: clamp(44px, 5.2vw, 76px);
+  line-height: 1.35;
+  letter-spacing: -1px;
+  margin: 24px 0;
+  color: var(--background);
+}
+.heroCopy p {
+  max-width: 34ch;
+  font-size: 17px;
+  line-height: 2;
+  color: #e6ece4;
+}
+.heroButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 32px;
+  min-height: var(--control-height);
+  margin-top: 32px;
+  padding: 12px 24px;
+  background: var(--background);
+  color: var(--primary-hover);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  transition: background-color 180ms ease;
+}
+.heroButton:hover {
+  background: var(--primary-soft);
+}
+.heroButton:focus-visible {
+  outline: 3px solid var(--background);
+  outline-offset: 5px;
+}
+.caption {
+  position: absolute;
+  bottom: 28px;
+  left: 0;
+  border-inline-start: 1px solid currentColor;
+  padding-inline-start: 12px;
+  font-size: 12px;
+  color: white;
+  text-shadow: 0 1px 5px #142c22;
+}
+.home :global(.space-card) {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.home :global(.space-image-link) {
+  border-radius: 12px;
+  aspect-ratio: 4 / 3;
+  height: auto;
+}
+.home :global(.space-card-body) {
+  padding: 20px 0;
+}
+.home :global(.space-card-tag) {
+  display: none;
+}
+.home :global(.space-card-bottom) {
+  border-top: 1px solid var(--border);
+}
+.bookingGuide {
+  display: grid;
+  grid-template-columns: minmax(240px, 0.95fr) 2.5fr;
+  gap: 48px;
+  margin-block: 16px 72px;
+  border-top: 1px solid var(--border);
+  padding-top: 48px;
+}
+.guideIntro {
+  position: relative;
+  isolation: isolate;
+  min-height: 360px;
+  color: var(--surface);
+  padding: 140px 24px 36px 100px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+}
+.guideCurve {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+.guideIntro :global(.eyebrow),
+.guideIntro :global(.text-link) {
+  color: var(--accent);
+}
+.guideIntro h2 {
+  color: inherit;
+  font-size: 30px;
+  line-height: 1.6;
+}
+.guideIntro :global(.text-link) {
+  align-self: flex-start;
+  min-height: 48px;
+}
+.guideSteps {
+  list-style: none;
+  padding: 28px 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  align-items: center;
+}
+.guideStep {
+  min-width: 0;
+}
+.guideStep h3 {
+  font-size: 18px;
+  margin-top: 18px;
+}
+.guideStep p {
+  color: var(--foreground);
+  font-size: 13px;
+  line-height: 2;
+  margin-top: 10px;
+}
+.sketchNumber {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 72px;
+  color: #a4bb8e;
+}
+.sketchNumber svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.sketchNumber > span {
+  color: var(--primary-hover);
+  font-size: 30px;
+  font-weight: 700;
+}
+.guideStep:nth-child(2) .sketchNumber svg {
+  transform: rotate(9deg);
+}
+.guideStep:nth-child(3) .sketchNumber svg {
+  transform: rotate(-7deg);
+}
+@media (min-width: 1001px) {
+  .bookingGuide {
+    margin-block: 0;
+    padding-block: 0;
+  }
+  .guideSteps {
+    padding-block: 48px;
+  }
+}
+@media (max-width: 1000px) {
+  .bookingGuide {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .guideIntro {
+    min-height: 0;
+    padding: 0;
+    color: var(--foreground);
+    gap: 12px;
+  }
+  .guideCurve {
+    display: none;
+  }
+  .guideIntro :global(.eyebrow),
+  .guideIntro :global(.text-link) {
+    color: var(--primary);
+  }
+}
+@media (max-width: 600px) {
+  .bookingGuide {
+    margin-bottom: 48px;
+    padding-top: 32px;
+  }
+  .guideSteps {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .guideStep {
+    position: relative;
+    display: grid;
+    grid-template-columns: 72px 1fr;
+    column-gap: 16px;
+  }
+  .guideStep:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: 35px;
+    top: 68px;
+    bottom: -24px;
+    width: 1px;
+    background: var(--border);
+    pointer-events: none;
+  }
+  .sketchNumber {
+    width: 72px;
+    height: 64px;
+    grid-row: span 2;
+  }
+  .guideStep h3 {
+    margin-top: 10px;
+  }
+  .guideStep p {
+    grid-column: 2;
+    margin-top: 4px;
+  }
+}
+@media (max-width: 900px) {
+  .heroCopy {
+    width: 55%;
+  }
+  .heroInner {
+    min-height: 610px;
+  }
+  .hero::after {
+    background: linear-gradient(
+      90deg,
+      rgb(20 44 34 / 12%),
+      rgb(20 44 34 / 80%) 50%,
+      #142c22 80%
+    );
+  }
+}
+@media (max-width: 700px) {
+  .heroImage {
+    inset: 0;
+  }
+  .heroImage img {
+    object-position: 40% center;
+  }
+  .hero::after {
+    background: linear-gradient(
+      180deg,
+      rgb(20 44 34 / 78%),
+      rgb(20 44 34 / 88%) 62%,
+      rgb(20 44 34 / 40%)
+    );
+  }
+  .heroInner {
+    min-height: 650px;
+    align-items: flex-start;
+    padding-block: 48px 100px;
+  }
+  .heroCopy {
+    width: 100%;
+  }
+  .home .hero h1 {
+    font-size: clamp(42px, 9vw, 58px);
+    margin-block: 20px;
+  }
+  .heroCopy p {
+    font-size: 15px;
+    max-width: 32ch;
+  }
+  .caption {
+    left: auto;
+    right: 0;
+  }
+  .home :global(.section-heading) {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .heroButton {
+    transition: none;
+  }
+}

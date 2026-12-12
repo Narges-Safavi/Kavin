@@ -4,6 +4,7 @@ import SpaceCard from "@/components/SpaceCard";
 import Icon from "@/components/ui/Icon";
 import { getSpaces } from "@/lib/spaces";
 import type { Space } from "@/lib/data";
+import styles from "./home.module.css";
 
 // فضاها از API می‌آیند، پس صفحه هر بار تازه ساخته می‌شود.
 export const dynamic = "force-dynamic";
@@ -16,96 +17,46 @@ export default async function Home() {
     // اگر سرور در دسترس نبود، صفحه‌ی اصلی بدون کارت فضاها هم باز می‌شود.
   }
   return (
-    <>
-      <section className="hero container">
-        <div className="hero-copy">
-          <span className="eyebrow">
-            <span className="tiny-star">✳</span> یک جای تازه، برای شروع‌های تازه
-          </span>
-          <h1>
-            اینجا، جایِ
-            <br />
-            <span>بهتر کار کردنه.</span>
-          </h1>
-          <p>
-            یک میز برای تمرکز. یک اتاق برای هم‌فکری.
-            <br />
-            فضای مناسب خودت را پیدا کن و باقی‌اش را به ایده‌هایت بسپار.
-          </p>
-          <div className="hero-actions">
-            <Link href="/spaces" className="button button-primary">
-              فضای خودت رو پیدا کن
-              <Icon name="arrow" size={20} />
-            </Link>
-            <Link href="/about" className="text-link">
-              با کاوین آشنا شو
-              <Icon name="chevron" size={16} />
-            </Link>
-          </div>
-          <div className="hero-quick-facts">
-            <span>
-              <Icon name="check" size={16} />
-              رزرو ساعتی و منعطف
-            </span>
-            <span>
-              <Icon name="check" size={16} />
-              همه امکانات، یک‌جا
-            </span>
-          </div>
-        </div>
-        <div className="hero-visual">
+    <div className={styles.home}>
+      <section className={`hero ${styles.hero}`} aria-labelledby="home-title">
+        <div className={styles.heroImage} aria-hidden="true">
           <Image
-            src="/images/conference.jpg"
-            alt="فضای کاری روشن با میزهای اشتراکی، گیاهان و نور طبیعی"
+            src="/images/home-hero.webp"
+            alt=""
             fill
-            sizes="(max-width: 760px) 100vw, 50vw"
+            sizes="100vw"
             loading="eager"
             fetchPriority="high"
           />
-          <span className="hero-image-label">
-            <i />
-            آماده‌ی یک روز پربار
-          </span>
-          <div className="hero-float">
-            <span className="float-icon">
-              <Icon name="leaf" size={26} />
-            </span>
-            <div>
-              <strong>کمی آرامش. کلی ایده.</strong>
-              <span>فضایی که حال کار کردن می‌دهد.</span>
-            </div>
+        </div>
+        <div className={`container ${styles.heroInner}`}>
+          <div className={styles.heroCopy}>
+            <span className={styles.eyebrow}>کاوین / فضای کار، به وقت تو</span>
+            <h1 id="home-title">
+              برای کار،
+              <br />
+              جای مناسب
+              <br />
+              پیدا کن.
+            </h1>
+            <p>
+              از میز اشتراکی تا اتاق جلسه؛ فضاها را ببین و زمان مناسب خودت را
+              رزرو کن.
+            </p>
+            <Link href="/spaces" className={styles.heroButton}>
+              دیدن فضاها
+              <Icon name="arrow" size={20} />
+            </Link>
           </div>
-          <span className="image-counter">
-            01 <span>/ KAVIN SPACES</span>
-          </span>
+          <span className={styles.caption}>کاوین / جایی برای تمرکز</span>
         </div>
       </section>
-      <div className="benefit-strip">
-        <div className="container">
-          <span>
-            <Icon name="wifi" />
-            اینترنتی هم‌پای ایده‌هایت
-          </span>
-          <span>
-            <Icon name="coffee" />
-            قهوه و یک شروع خوب
-          </span>
-          <span>
-            <Icon name="clock" />
-            فقط به‌اندازه‌ی نیازت رزرو کن
-          </span>
-          <span>
-            <Icon name="leaf" />
-            فضایی برای رشد و ارتباط
-          </span>
-        </div>
-      </div>
       <section className="container section">
         <div className="section-heading">
           <div>
             <span className="eyebrow">هر کاری، فضای خودش را می‌خواهد</span>
-            <h2>امروز کجا کار می‌کنی؟</h2>
-            <p>از یک میز دنج تا اتاقی برای تمام تیم؛ جای شما اینجاست.</p>
+            <h2>چه فضایی لازم داری؟</h2>
+            <p>ظرفیت، امکانات و قیمت را مقایسه کن.</p>
           </div>
           <Link className="text-link" href="/spaces">
             همه‌ی فضاها
@@ -122,58 +73,64 @@ export default async function Home() {
           <p>فضاها الان در دسترس نیستند. کمی بعد دوباره سر بزن.</p>
         )}
       </section>
-      <section className="container how-section">
-        <div className="how-intro">
+      <section
+        className={`container ${styles.bookingGuide}`}
+        aria-labelledby="booking-guide-title"
+      >
+        <div className={styles.guideIntro}>
+          <svg className={styles.guideCurve} viewBox="0 0 360 360" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <path d="M358 0 C330 135 205 92 130 90 C35 85 105 345 0 358 L360 360 L360 0 Z" fill="var(--primary)" />
+            <path d="M358 0 C330 135 205 92 130 90 C35 85 105 345 0 358" fill="none" stroke="var(--primary-hover)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+          </svg>
           <span className="eyebrow">ساده، مثل یک قرار کاری</span>
-          <h2>
-            از یک انتخاب،
-            <br />
-            تا یک روز متفاوت.
-          </h2>
+          <h2 id="booking-guide-title">رزرو، در سه قدم</h2>
           <Link className="text-link" href="/spaces">
             شروع کنیم
             <Icon name="arrow" size={18} />
           </Link>
         </div>
-        <div className="how-steps">
+        <ol className={styles.guideSteps}>
           {[
             {
-              title: "جای مناسب تو",
+              title: "فضا را انتخاب کن",
               text: "فضاها را ببین و براساس ظرفیت و نیازت انتخاب کن.",
               icon: "grid" as const,
             },
             {
-              title: "زمانی که می‌خواهی",
+              title: "زمان را مشخص کن",
               text: "روز، ساعت و تعداد نفرات را مشخص کن؛ بازه‌های آزاد را می‌بینی.",
               icon: "calendar" as const,
             },
             {
-              title: "همه‌چیز آماده است",
+              title: "رزرو را ثبت کن",
               text: "جزئیات را تأیید کن و رزروت را در «رزروهای من» ببین.",
               icon: "check" as const,
             },
           ].map((step, i) => (
-            <div className="how-step" key={step.title}>
-              <span className="step-number">۰{i + 1}</span>
-              <Icon name={step.icon} size={24} />
+            <li className={styles.guideStep} key={step.title}>
+              <span className={styles.sketchNumber} aria-hidden="true">
+                <svg viewBox="0 0 100 80" fill="none" focusable="false">
+                  <path
+                    d="M43 69C19 72 7 59 12 40C17 20 47 7 72 13C94 18 98 37 84 54C73 68 54 72 38 68"
+                    stroke="currentColor"
+                    strokeWidth="7"
+                    strokeLinecap="butt"
+                  />
+                  <path
+                    d="M27 65C9 55 15 34 32 21C51 8 80 10 89 26"
+                    stroke="currentColor"
+                    strokeWidth="3"
+                    opacity=".55"
+                  />
+                </svg>
+                <span>{["۱", "۲", "۳"][i]}</span>
+              </span>
               <h3>{step.title}</h3>
               <p>{step.text}</p>
-            </div>
+            </li>
           ))}
-        </div>
+        </ol>
       </section>
-      <section className="container">
-        <div className="cta-banner">
-          <div>
-            <span>برای روز کاری بعدی‌ات</span>
-            <h2>یک جای خوب، همه‌چیز را عوض می‌کند.</h2>
-          </div>
-          <Link href="/spaces" className="button button-light">
-            بریم فضاها رو ببینیم
-            <Icon name="arrow" />
-          </Link>
-        </div>
-      </section>
-    </>
+    </div>
   );
 }
