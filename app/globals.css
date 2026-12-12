@@ -2272,6 +2272,15 @@ form.card > button:last-child {
   align-self: flex-start;
 }
 /* نام کاربری کنار دکمه‌ی خروج در ناوبار */
+.nav-user-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  min-width: 0;
+  max-width: 100%;
+}
 .nav-user {
   font-weight: 600;
   overflow-wrap: anywhere;
@@ -2312,7 +2321,7 @@ form.card > button:last-child {
     column-gap: 8px;
   }
   .nav-account .nav-user {
-    flex: 1;
+    flex: 0 1 auto;
     max-width: none;
   }
   .nav-account .button {
