@@ -76,7 +76,7 @@ REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": ["reservations.authentication.ExpiringTokenAuthentication"],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
-    "DEFAULT_THROTTLE_RATES": {"login": "20/min", "register": "10/min", "login_account": "10/min", "password_reset": "5/hour", "password_reset_confirm": "10/min"},
+    "DEFAULT_THROTTLE_RATES": {"account_edit":"10/min", "login": "20/min", "register": "10/min", "login_account": "10/min", "password_reset": "5/hour", "password_reset_confirm": "10/min"},
     "EXCEPTION_HANDLER": "reservations.errors.exception_handler",
 }
 SPECTACULAR_SETTINGS = {
@@ -95,4 +95,8 @@ EMAIL_USE_TLS = os.getenv("KAVIN_EMAIL_USE_TLS", "1") == "1"
 EMAIL_HOST_USER = os.getenv("KAVIN_EMAIL_USER", "")
 EMAIL_HOST_PASSWORD = os.getenv("KAVIN_EMAIL_PASSWORD", "")
 EMAIL_TIMEOUT = 10
+if DEBUG and not EMAIL_HOST and os.getenv("KAVIN_LOCAL_MAIL") == "1":
+    EMAIL_BACKEND = "django.core.mail.backends.filebased.EmailBackend"
+    EMAIL_FILE_PATH = BASE_DIR / ".local-mail"
+    KAVIN_PASSWORD_RESET_URL = KAVIN_PASSWORD_RESET_URL or "http://127.0.0.1:3000/reset-password"
 DEFAULT_FROM_EMAIL = os.getenv("KAVIN_FROM_EMAIL", "noreply@localhost")

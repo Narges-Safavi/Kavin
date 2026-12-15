@@ -209,11 +209,15 @@ paths:
         name: status
         schema:
           enum:
+          - void
+          - pending
           - confirmed
           - cancelled
           type: string
           minLength: 1
         description: |-
+          * `void` - پرداخت لغوشده
+          * `pending` - در انتظار پرداخت
           * `confirmed` - Confirmed
           * `cancelled` - Cancelled
       tags:
@@ -365,6 +369,213 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+          description: ''
+  /api/v1/panel/{scope}/:
+    get:
+      operationId: v1_panel_retrieve
+      parameters:
+      - in: path
+        name: scope
+        schema:
+          type: string
+          pattern: ^account|manage$
+        required: true
+      tags:
+      - v1
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/panel/{scope}/history/:
+    get:
+      operationId: v1_panel_history_retrieve
+      parameters:
+      - in: query
+        name: date
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: page
+        schema:
+          type: integer
+          maximum: 1000000
+          minimum: 1
+          default: 1
+      - in: path
+        name: scope
+        schema:
+          type: string
+          pattern: ^account|manage$
+        required: true
+      - in: query
+        name: search
+        schema:
+          type: string
+          default: ''
+          maxLength: 100
+      - in: query
+        name: section
+        schema:
+          enum:
+          - bookings
+          - payments
+          - memberships
+          - members
+          type: string
+          default: bookings
+          minLength: 1
+        description: |-
+          * `bookings` - bookings
+          * `payments` - payments
+          * `memberships` - memberships
+          * `members` - members
+      - in: query
+        name: status
+        schema:
+          enum:
+          - all
+          - confirmed
+          - cancelled
+          - pending
+          - expired
+          - void
+          type: string
+          default: all
+          minLength: 1
+        description: |-
+          * `all` - all
+          * `confirmed` - confirmed
+          * `cancelled` - cancelled
+          * `pending` - pending
+          * `expired` - expired
+          * `void` - void
+      tags:
+      - v1
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/panel/account/{action}/:
+    post:
+      operationId: v1_panel_account_create
+      parameters:
+      - in: path
+        name: action
+        schema:
+          type: string
+          pattern: ^profile|password$
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/panel/manage/{action}/:
+    post:
+      operationId: v1_panel_manage_create
+      parameters:
+      - in: path
+        name: action
+        schema:
+          type: string
+          pattern: ^space|plan|close|open|cancel$
+        required: true
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              additionalProperties: {}
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: {}
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/panel/month/:
+    get:
+      operationId: v1_panel_month_retrieve
+      parameters:
+      - in: query
+        name: date
+        schema:
+          type: string
+          format: date
+        required: true
+      tags:
+      - v1
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/panel/plans/:
+    get:
+      operationId: v1_panel_plans_retrieve
+      tags:
+      - v1
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
           description: ''
   /api/v1/spaces/:
     get:
@@ -546,6 +757,82 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
           description: ''
+  /api/v1/teckon/availability/:
+    get:
+      operationId: v1_teckon_availability_retrieve
+      parameters:
+      - in: query
+        name: date
+        schema:
+          type: string
+          format: date
+        required: true
+      tags:
+      - v1
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/teckon/bookings/:
+    post:
+      operationId: v1_teckon_bookings_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Selection'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Selection'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Selection'
+        required: true
+      security:
+      - tokenAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
+  /api/v1/teckon/test-payment/:
+    post:
+      operationId: v1_teckon_test_payment_create
+      tags:
+      - v1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Result'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Result'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Result'
+        required: true
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
 components:
   schemas:
     Auth:
@@ -603,6 +890,17 @@ components:
           type: string
         spaceName:
           type: string
+        venue:
+          type: string
+          nullable: true
+        seats: {}
+        plan:
+          type: string
+          maxLength: 20
+        endDate:
+          type: string
+          format: date
+          nullable: true
         date:
           type: string
           format: date
@@ -645,6 +943,7 @@ components:
       - cancelledAt
       - createdAt
       - date
+      - endDate
       - endTime
       - guests
       - id
@@ -654,6 +953,7 @@ components:
       - state
       - total
       - userId
+      - venue
     BookingInput:
       type: object
       properties:
@@ -684,10 +984,14 @@ components:
       - startTime
     BookingStatusEnum:
       enum:
+      - void
+      - pending
       - confirmed
       - cancelled
       type: string
       description: |-
+        * `void` - پرداخت لغوشده
+        * `pending` - در انتظار پرداخت
         * `confirmed` - Confirmed
         * `cancelled` - Cancelled
     CurrencyEnum:
@@ -731,6 +1035,14 @@ components:
           type: string
       required:
       - detail
+    OutcomeEnum:
+      enum:
+      - paid
+      - cancelled
+      type: string
+      description: |-
+        * `paid` - paid
+        * `cancelled` - cancelled
     PaginatedBookingList:
       type: object
       required:
@@ -754,6 +1066,16 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Booking'
+    PlanEnum:
+      enum:
+      - fixed
+      - unlimited
+      - office
+      type: string
+      description: |-
+        * `fixed` - fixed
+        * `unlimited` - unlimited
+        * `office` - office
     Quote:
       type: object
       properties:
@@ -819,6 +1141,57 @@ components:
           maxLength: 254
       required:
       - email
+    Result:
+      type: object
+      properties:
+        ref:
+          type: string
+          format: uuid
+        outcome:
+          $ref: '#/components/schemas/OutcomeEnum'
+      required:
+      - outcome
+      - ref
+    Selection:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        plan:
+          $ref: '#/components/schemas/PlanEnum'
+        space:
+          type: string
+          maxLength: 50
+          pattern: ^[-a-zA-Z0-9_]+$
+        qty:
+          type: integer
+          minimum: 1
+        start:
+          type: integer
+          maximum: 23
+          minimum: 0
+        seats:
+          type: array
+          items:
+            type: integer
+            minimum: 1
+          maxItems: 500
+        name:
+          type: string
+          maxLength: 100
+          minLength: 2
+        phone:
+          type: string
+          maxLength: 11
+          pattern: ^\d{11}$
+      required:
+      - date
+      - name
+      - phone
+      - qty
+      - space
+      - start
     Slot:
       type: object
       properties:
@@ -852,6 +1225,11 @@ components:
         id:
           type: string
           readOnly: true
+        venue:
+          type: string
+          readOnly: true
+          nullable: true
+          pattern: ^[-a-zA-Z0-9_]+$
         name:
           type: string
           maxLength: 150
@@ -867,7 +1245,7 @@ components:
           maximum: 9223372036854775807
           minimum: 0
           format: int64
-          description: Hourly price in toman
+          description: قیمت به تومان، برای سالن و دفتر تکان روزانه و سایر فضاها ساعتی
         description:
           type: string
         image:
@@ -899,6 +1277,7 @@ components:
       - name
       - price
       - type
+      - venue
     StateEnum:
       enum:
       - upcoming
@@ -942,8 +1321,12 @@ components:
             maxLength: 254
           - type: string
             maxLength: 0
+        manager:
+          type: boolean
+          readOnly: true
       required:
       - id
+      - manager
       - username
     WindowInput:
       type: object

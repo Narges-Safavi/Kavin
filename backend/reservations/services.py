@@ -93,7 +93,7 @@ def create_booking(user, data):
 @transaction.atomic
 def cancel_booking(user, booking_id):
     try:
-        booking = Booking.objects.select_for_update().exclude(status=Booking.Status.PENDING).get(pk=booking_id, user=user)
+        booking = Booking.objects.select_for_update().exclude(status__in=["pending","void"]).get(pk=booking_id, user=user)
     except Booking.DoesNotExist as exc:
         raise NotFound("رزرو پیدا نشد.") from exc
     if booking.status == Booking.Status.CANCELLED:

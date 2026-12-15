@@ -44,10 +44,14 @@ class StrictIntegerField(serializers.IntegerField):
 
 class UserSerializer(serializers.ModelSerializer):
     id = serializers.CharField(read_only=True)
+    manager = serializers.SerializerMethodField()
+
+    def get_manager(self, obj) -> bool:
+        return obj.has_perm("reservations.manage_teckon")
 
     class Meta:
         model = User
-        fields = ("id", "username", "email")
+        fields = ("id", "username", "email", "manager")
 
 
 class RegisterSerializer(serializers.ModelSerializer):
@@ -158,6 +162,7 @@ class QuoteSerializer(serializers.Serializer):
 class BookingSerializer(serializers.ModelSerializer):
     userId = serializers.CharField(source="user_id")
     spaceId = serializers.CharField(source="space_id")
+    endDate = serializers.DateField(source="end_date", allow_null=True)
     venue = serializers.CharField(source="space.venue", allow_null=True)
     spaceName = serializers.CharField(source="space.name")
     startTime = ClockField(source="start_time")
@@ -169,7 +174,7 @@ class BookingSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Booking
-        fields = ("id", "userId", "spaceId", "spaceName", "venue", "seats", "date", "startTime", "endTime", "guests",
+        fields = ("id", "userId", "spaceId", "spaceName", "venue", "seats", "plan", "endDate", "date", "startTime", "endTime", "guests",
                   "status", "state", "canCancel", "total", "createdAt", "cancelledAt")
 
     @extend_schema_field(serializers.ChoiceField(choices=("upcoming", "in_progress", "past", "cancelled")))
@@ -179,7 +184,7 @@ class BookingSerializer(serializers.ModelSerializer):
         now = self.context.get("now") or timezone.now()
         if services.starts_at(obj.date, obj.start_time) > now:
             return "upcoming"
-        return "past" if services.starts_at(obj.date, obj.end_time) <= now else "in_progress"
+        return "past" if services.starts_at(obj.end_date or obj.date, obj.end_time) <= now else "in_progress"
 
     @extend_schema_field(serializers.BooleanField())
     def get_canCancel(self, obj):

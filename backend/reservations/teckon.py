@@ -16,13 +16,19 @@ from rest_framework.views import APIView
 from drf_spectacular.utils import extend_schema
 
 from .errors import BookingConflict
-from .models import Booking, OccupiedSlot, Space
+from .models import Booking, OccupiedSlot, Space, Closure, Plan
 from .serializers import CalendarDateField, StrictIntegerField
 from .services import starts_at, today
 
 
-def catalog():
+def defaults():
     return json.loads((Path(__file__).parent / "teckon.json").read_text(encoding="utf-8-sig"))
+
+
+def catalog():
+    config = defaults()
+    config["closedDates"] += [d.isoformat() for d in Closure.objects.filter(date__gte=today()).values_list("date", flat=True)]
+    return config
 
 
 class Day(serializers.Serializer):
@@ -34,7 +40,15 @@ class Day(serializers.Serializer):
         return value
 
 
+def normalize_phone(value):
+    phone = "".join(str(int(c)) for c in value)
+    if not phone.startswith("09"):
+        raise serializers.ValidationError("شماره موبایل باید با ۰۹ شروع شود.")
+    return phone
+
+
 class Selection(Day):
+    plan = serializers.ChoiceField(choices=["fixed","unlimited","office"], required=False)
     space = serializers.SlugField(max_length=50)
     qty = StrictIntegerField(min_value=1)
     start = StrictIntegerField(min_value=0, max_value=23)
@@ -43,10 +57,7 @@ class Selection(Day):
     phone = serializers.RegexField(r"^\d{11}$", max_length=11)
 
     def validate_phone(self, value):
-        phone = "".join(str(int(c)) for c in value)
-        if not phone.startswith("09"):
-            raise serializers.ValidationError("شماره موبایل باید با ۰۹ شروع شود.")
-        return phone
+        return normalize_phone(value)
 
 
 class Result(serializers.Serializer):
@@ -105,20 +116,37 @@ def reserve(user, data):
     # Lock expired holds before releasing them so payment cannot revive a freed seat.
     expired = list(Booking.objects.select_for_update().filter(
         space=space, status="pending", expires__lte=timezone.now()).values_list("pk", flat=True))
-    Booking.objects.filter(pk__in=expired).delete()
+    OccupiedSlot.objects.filter(booking_id__in=expired).delete()
     config = catalog()
     hour = data["start"]
     slot = next((s for s in slots(space, day, config) if s["start"] == hour), None)
     if not slot or qty > slot["remaining"] or set(seats).intersection(slot.get("occupiedSeats", [])):
         raise BookingConflict("این انتخاب دیگر آزاد نیست. موجودی را دوباره بررسی کنید.")
     end = config["close"] if hall or space.venue.startswith("office-") else hour+1
+    plan_code = data.get("plan", "")
+    dates = [day]
+    amount = space.price * (qty if hall else 1)
+    title = space.name
+    if plan_code:
+        plan = get_object_or_404(Plan.objects.select_for_update(), code=plan_code, active=True)
+        if not ((hall and qty == 1 and plan.code != "office") or
+                (space.venue.startswith("office-") and plan.code == "office")):
+            raise serializers.ValidationError("این طرح برای فضای انتخابی معتبر نیست.")
+        dates = [day + timedelta(days=i) for i in range(30)]
+        if any(d.isoformat() in config["closedDates"] for d in dates):
+            raise BookingConflict("در این دوره روز تعطیل وجود دارد. تاریخ دیگری انتخاب کنید.")
+        if OccupiedSlot.objects.filter(space=space, date__range=(day, dates[-1]), seat__in=seats or [0]).exists():
+            raise BookingConflict("این میز یا دفتر در تمام دوره آزاد نیست.")
+        title = plan.title + " · " + space.name
+        amount = plan.price
     hold = Booking.objects.create(user=user, space=space, date=day, start_time=time(hour),
         end_time=time(end), guests=qty, seats=seats, contact_name=data["name"], phone=data["phone"],
-        total=space.price * (qty if hall else 1), status="pending",
+        total=amount, status="pending", plan=plan_code, invoice_title=title,
+        end_date=dates[-1] if plan_code else None,
         expires=timezone.now()+timedelta(minutes=10))
     OccupiedSlot.objects.bulk_create([
-        OccupiedSlot(booking=hold, space=space, date=day, start_time=time(hour), seat=n)
-        for n in seats or [0]])
+        OccupiedSlot(booking=hold, space=space, date=d, start_time=time(hour), seat=n)
+        for d in dates for n in seats or [0]])
     return hold
 
 
@@ -156,10 +184,13 @@ class Payment(APIView):
             if hold.expires <= timezone.now():
                 raise BookingConflict("مهلت پرداخت تمام شد. دوباره رزرو کنید.", code="hold_expired")
             if data["outcome"] == "cancelled":
-                hold.delete()
+                hold.status = "void"
+                hold.save(update_fields=["status"])
+                hold.slots.all().delete()
                 return Response({"status": "cancelled"})
             hold.status = "confirmed"
-            hold.save(update_fields=["status"])
+            hold.paid_at = timezone.now()
+            hold.save(update_fields=["status", "paid_at"])
         elif hold.status != "confirmed" or data["outcome"] != "paid":
             raise BookingConflict("این رزرو قبلاً تعیین تکلیف شده است.")
         return Response({"status": "paid", "code": str(hold.pk)[:8].upper()})

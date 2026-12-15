@@ -145,7 +145,7 @@ class BookingListView(generics.ListCreateAPIView):
         if not self.request.user.is_authenticated:
             return Booking.objects.none()
         data = parsed(s.BookingQuerySerializer, self.request.query_params)
-        qs = Booking.objects.filter(user=self.request.user).exclude(status=Booking.Status.PENDING).select_related("space")
+        qs = Booking.objects.filter(user=self.request.user).exclude(status__in=["pending","void"]).select_related("space")
         if "status" in data:
             qs = qs.filter(status=data["status"])
         state = data.get("state")
@@ -156,7 +156,7 @@ class BookingListView(generics.ListCreateAPIView):
         now = self.now.astimezone(services.TEHRAN)
         day, clock = now.date(), now.time()
         future = Q(date__gt=day) | Q(date=day, start_time__gt=clock)
-        ended = Q(date__lt=day) | Q(date=day, end_time__lte=clock)
+        ended = (Q(end_date__isnull=True) & (Q(date__lt=day) | Q(date=day, end_time__lte=clock))) | Q(end_date__lt=day) | Q(end_date=day, end_time__lte=clock)
         active = {"upcoming": future, "past": ended, "in_progress": ~future & ~ended}
         return qs.filter(active[state], status=Booking.Status.CONFIRMED)
 
@@ -172,7 +172,7 @@ class BookingDetailView(generics.RetrieveAPIView):
     def get_queryset(self):
         if not self.request.user.is_authenticated:
             return Booking.objects.none()
-        return Booking.objects.filter(user=self.request.user).exclude(status=Booking.Status.PENDING).select_related("space")
+        return Booking.objects.filter(user=self.request.user).exclude(status__in=["pending","void"]).select_related("space")
 
     @extend_schema(responses={200: s.BookingSerializer, 401: ERROR, 404: ERROR})
     def get(self, request, *args, **kwargs):

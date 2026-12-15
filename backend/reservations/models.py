@@ -34,6 +34,7 @@ class Space(models.Model):
 
 class Booking(models.Model):
     class Status(models.TextChoices):
+        VOID = "void", "پرداخت لغوشده"
         PENDING = "pending", "در انتظار پرداخت"
         CONFIRMED = "confirmed", "Confirmed"
         CANCELLED = "cancelled", "Cancelled"
@@ -47,6 +48,10 @@ class Booking(models.Model):
     guests = models.PositiveSmallIntegerField()
     status = models.CharField(max_length=12, choices=Status.choices, default=Status.CONFIRMED)
     seats = models.JSONField(default=list, blank=True)
+    end_date = models.DateField(null=True)
+    plan = models.CharField(max_length=20, blank=True)
+    paid_at = models.DateTimeField(null=True)
+    invoice_title = models.CharField(max_length=180, blank=True)
     expires = models.DateTimeField(null=True, blank=True)
     contact_name = models.CharField(max_length=100, blank=True)
     phone = models.CharField(max_length=11, blank=True)
@@ -55,6 +60,7 @@ class Booking(models.Model):
     cancelled_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
+        permissions = [("manage_teckon", "مدیریت فضای تکآن")]
         ordering = ("-date", "-start_time", "-created_at", "id")
         indexes = [models.Index(fields=("space", "date", "status"))]
         constraints = [
@@ -76,3 +82,19 @@ class OccupiedSlot(models.Model):
         constraints = [
             models.UniqueConstraint(fields=("space", "date", "start_time", "seat"), name="one_booking_per_space_slot_seat"),
         ]
+
+
+class Profile(models.Model):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    phone = models.CharField(max_length=11, blank=True)
+
+
+class Plan(models.Model):
+    code = models.SlugField(primary_key=True)
+    title = models.CharField(max_length=90)
+    price = models.PositiveIntegerField()
+    active = models.BooleanField(default=True)
+
+
+class Closure(models.Model):
+    date = models.DateField(unique=True)

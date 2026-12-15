@@ -1,8 +1,15 @@
-from django.urls import path
+from django.urls import path, re_path
+from . import panel
 from . import views, teckon
 from .password_reset import ResetRequestView, ResetConfirmView
 
 urlpatterns = [
+    path("panel/plans/", panel.Plans.as_view()),
+    path("panel/month/", panel.Month.as_view()),
+    re_path(r"^panel/(?P<scope>account|manage)/$", panel.Summary.as_view()),
+    re_path(r"^panel/(?P<scope>account|manage)/history/$", panel.History.as_view()),
+    re_path(r"^panel/account/(?P<action>profile|password)/$", panel.SettingsView.as_view()),
+    re_path(r"^panel/manage/(?P<action>space|plan|close|open|cancel)/$", panel.Management.as_view()),
     path("teckon/availability/", teckon.Inventory.as_view()),
     path("teckon/bookings/", teckon.Reserve.as_view()),
     path("teckon/test-payment/", teckon.Payment.as_view()),
