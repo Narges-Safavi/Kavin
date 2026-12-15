@@ -203,7 +203,11 @@ export default function TeckonBooking({
                     {item.name}
                     <small className="block font-normal">
                       {toman(item.price)} /{" "}
-                      {item.unit === "day" ? "روز" : "ساعت"}
+                      {item.id === "hall"
+                        ? "نفر / روز"
+                        : item.unit === "day"
+                          ? "روز"
+                          : "ساعت"}
                     </small>
                   </span>
                   <span>
@@ -219,6 +223,9 @@ export default function TeckonBooking({
         </section>
         <section className="card min-w-0 space-y-4 rounded-2xl p-4 sm:p-6">
           <h2>{venue?.name ?? "خلاصهٔ رزرو"}</h2>
+          {(venue?.id.startsWith("office-") || venue?.id === "conference") && (
+            <p>تعرفهٔ نمونه برای پیش‌نمایش</p>
+          )}
           {venue && slot && !loading ? (
             <form onSubmit={submit} className="space-y-4">
               {venue.unit === "hour" && (
