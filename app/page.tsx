@@ -1,5 +1,7 @@
 import Link from "next/link";
-import Image from "next/image";
+import { DayStory, CostGuide, Visit } from "@/components/TeckonLife";
+import life from "@/components/Life.module.css";
+import { questions } from "@/lib/questions";
 import SpaceCard from "@/components/SpaceCard";
 import Icon from "@/components/ui/Icon";
 import { getSpaces } from "@/lib/spaces";
@@ -23,10 +25,11 @@ export default async function Home() {
     .map((s) =>
       s.venue?.startsWith("office-") ? { ...s, name: "دفترهای اختصاصی" } : s,
     );
+  const hall = spaces.find((item) => item.venue === "hall");
   return (
     <div className={`${styles.home} ${catalogStyles.catalog}`}>
       <LandingStudio spaces={spaces} />
-      <section className="container section">
+      <section id="workspace" className="container section">
         <div className="section-heading">
           <div>
             <span className="eyebrow">هر کاری، فضای خودش را می‌خواهد</span>
@@ -59,7 +62,41 @@ export default async function Home() {
           <p>فضاها الان در دسترس نیستند. کمی بعد دوباره سر بزن.</p>
         )}
       </section>
+      <DayStory />
+      <section id="teckon-tour" className={`container ${life.cinema}`}>
+        <div>
+          <span className={life.label}>ویدئوی معرفی</span>
+          <h2>تکآن از نزدیک</h2>
+          <p>
+            قبل از اولین روز کاری، توی فضا چرخی بزن. از کنار میزهای اشتراکی تا
+            دفترهای شیشه‌ای و سالن رویداد.
+          </p>
+          <ul>
+            {[
+              ["coffee", "کافه، آشپزخانه و سالن غذاخوری"],
+              ["wifi", "اینترنت و کمد اختصاصی"],
+              ["leaf", "پاسیو و فضای باز رویداد برای ۱۰۰ نفر"],
+            ].map(([icon, title]) => (
+              <li key={icon}>
+                <Icon name={icon as "coffee" | "wifi" | "leaf"} />
+                {title}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <video
+          controls
+          playsInline
+          preload="none"
+          poster="/images/teckon/film.webp"
+          aria-label="ویدئوی معرفی تکآن"
+        >
+          <source src="/images/teckon/techon.mp4" type="video/mp4" />
+        </video>
+      </section>
+      {hall && <CostGuide daily={hall.price} />}
       <section
+        id="guide"
         className={`container ${styles.bookingGuide}`}
         aria-labelledby="booking-guide-title"
       >
@@ -132,49 +169,25 @@ export default async function Home() {
           ))}
         </ol>
       </section>
-      <section
-        id="teckon-tour"
-        className="container section tour-grid"
-        aria-labelledby="teckon-tour-title"
-      >
-        <div className="section-heading">
-          <div>
-            <span className="eyebrow">ناحیه نوآوری شریف</span>
-            <h2 id="teckon-tour-title">تکآن از نزدیک</h2>
-            <p>با سالن کار، دفترها و فضای رویداد تکآن آشنا شو.</p>
-          </div>
-          <Image
-            src="/images/teckon/sign.png"
-            alt="نشان تکآن"
-            width={46}
-            height={46}
-          />
+      <Visit />
+      <section className={`container ${life.help}`}>
+        <div>
+          <span className={life.label}>راهنمای رزرو</span>
+          <h2>قبل از اینکه بیای</h2>
+          <Link className="text-link" href="/faq">
+            همهٔ سؤال‌ها <Icon name="arrow" />
+          </Link>
         </div>
-        <video
-          className="aspect-video w-full rounded-2xl bg-black"
-          controls
-          playsInline
-          preload="none"
-          poster="/images/teckon/film.webp"
-          aria-label="ویدئوی معرفی تکآن"
-        >
-          <source src="/images/teckon/techon.mp4" type="video/mp4" />
-        </video>
-        <div className="prose-card mt-6">
-          <h3>امکانات و عضویت</h3>
-          <p>
-            کافه، سالن غذاخوری، آشپزخانه، پاسیو، اینترنت، کمد اختصاصی و فضای باز
-            رویداد برای ۱۰۰ نفر.
-          </p>
-          <p>
-            تعرفهٔ ماهانهٔ میز ثابت با اینترنت محدود ۴ میلیون تومان، با اینترنت
-            نامحدود ۴٫۵ میلیون تومان و دفتر اختصاصی ۲۵ میلیون تومان است.
-          </p>
-          <h3>دسترسی</h3>
-          <p>
-            خیابان آزادی، ناحیه نوآوری شریف، بلوار جواد اکبری، همکف برج فیناری
-            بانک تک.
-          </p>
+        <div>
+          {questions.slice(1, 5).map(([q, answer]) => (
+            <details key={q} name="landing-faq">
+              <summary>
+                {q}
+                <Icon name="plus" />
+              </summary>
+              <p>{answer}</p>
+            </details>
+          ))}
         </div>
       </section>
     </div>
