@@ -29,6 +29,10 @@ def connect():
         start INTEGER NOT NULL, end INTEGER NOT NULL, qty INTEGER NOT NULL,
         amount INTEGER NOT NULL, name TEXT NOT NULL, phone TEXT NOT NULL,
         status TEXT NOT NULL, expires INTEGER NOT NULL)""")
+    db.execute("""CREATE TABLE IF NOT EXISTS booking_seats (
+        ref TEXT REFERENCES bookings(ref), seat INTEGER NOT NULL,
+        PRIMARY KEY(ref, seat))""")
+    db.execute("CREATE INDEX IF NOT EXISTS booking_day ON bookings(space, day)")
     return db
 
 
@@ -39,10 +43,13 @@ def database():
 
 
 def day_value(value):
-    day = date.fromisoformat(value)
+    try:
+        day = date.fromisoformat(value)
+    except (ValueError, TypeError):
+        raise ValueError("تاریخ رزرو معتبر نیست.")
     today = datetime.now(TEHRAN).date()
     if day.isoformat() != value or not today <= day <= today + timedelta(days=90):
-        raise ValueError("تاریخ رویداد باید از امروز تا ۹۰ روز آینده باشد.")
+        raise ValueError("تاریخ رزرو باید از امروز تا ۹۰ روز آینده باشد.")
     return day
 
 
@@ -51,9 +58,21 @@ def remaining(db, space, day, start, end):
         AND start < ? AND end > ?
         AND (status='paid' OR (status='pending' AND expires > ?))""",
         (space["id"], day, end, start, int(time.time()))).fetchall()
-    if space["id"] == "hall":
-        return max(0, space["capacity"] - sum(row["qty"] for row in rows))
+
     return 0 if rows else space["capacity"]
+
+
+def occupied_seats(db, day, capacity):
+    rows = db.execute("""SELECT b.ref, b.qty, s.seat FROM bookings b
+        LEFT JOIN booking_seats s ON s.ref=b.ref
+        WHERE b.space='hall' AND b.day=?
+        AND (b.status='paid' OR (b.status='pending' AND b.expires > ?))""",
+        (day, int(time.time()))).fetchall()
+    taken = {row["seat"] for row in rows if row["seat"] is not None}
+    # Reservations created before seat selection only specified a quantity.
+    legacy = sum(row["qty"] for row in rows if row["seat"] is None)
+    free = [i for i in range(1, capacity + 1) if i not in taken]
+    return sorted(taken.union(free[:legacy]))
 
 
 def available(db, config, space, day):
@@ -61,6 +80,12 @@ def available(db, config, space, day):
         return []
     now = datetime.now(TEHRAN)
     start, end = config["open"], config["close"]
+    if day == now.date().isoformat() and now.hour >= end:
+        return []
+    if space["id"] == "hall":
+        taken = occupied_seats(db, day, space["capacity"])
+        return [{"start": start, "remaining": max(0, space["capacity"] - len(taken)),
+                 "occupiedSeats": taken}]
     if space["unit"] == "day":
         return [{"start": start, "remaining": remaining(db, space, day, start, end)}]
     return [
@@ -135,11 +160,22 @@ class Handler(BaseHTTPRequestHandler):
             slot = next((slot for slot in available(db, config, space, day) if slot["start"] == start), None)
             if slot is None or slot["remaining"] < qty:
                 return self.json({"error": "ظرفیت این بازه کافی نیست. زمان دیگری انتخاب کنید."}, 409)
+            seats = data.get("seats", [])
+            if space["id"] == "hall":
+                if (not isinstance(seats, list) or len(seats) != qty
+                        or any(type(n) is not int or not 1 <= n <= space["capacity"] for n in seats)
+                        or len(set(seats)) != qty):
+                    raise ValueError("برای هر نفر یک صندلی متفاوت انتخاب کنید.")
+                if set(seats).intersection(slot["occupiedSeats"]):
+                    return self.json({"code": "seat_taken", "error": "بعضی از صندلی‌ها همین الان رزرو شدند. دوباره انتخاب کنید."}, 409)
+            elif seats != []:
+                raise ValueError("این فضا به صورت کامل رزرو می‌شود.")
             amount = space["price"] * (qty if space["id"] == "hall" else 1)
             ref, expires = secrets.token_urlsafe(24), int(time.time()) + HOLD_SECONDS
             db.execute("INSERT INTO bookings VALUES (?,?,?,?,?,?,?,?,?,'pending',?)",
                        (ref, space["id"], day, start, end, qty, amount, name, phone, expires))
-        self.json({"ref": ref, "amount": amount, "expires": expires}, 201)
+            db.executemany("INSERT INTO booking_seats VALUES (?,?)", [(ref, n) for n in seats])
+        self.json({"seats": seats, "ref": ref, "amount": amount, "expires": expires}, 201)
 
     def pay(self, data):
         outcome = data.get("outcome")
