@@ -1,96 +1,6 @@
 .home {
   background: var(--background);
 }
-.home .hero {
-  position: relative;
-  isolation: isolate;
-  display: block;
-  padding: 0;
-  background: #142c22;
-  color: var(--background);
-  overflow: hidden;
-  border-bottom: 1px solid var(--border);
-}
-.heroImage {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-}
-.heroImage img {
-  object-fit: cover;
-  object-position: center;
-}
-.hero::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(
-    90deg,
-    transparent 40%,
-    rgb(12 27 19 / 45%) 65%,
-    rgb(12 27 19 / 76%) 100%
-  );
-}
-.heroInner {
-  min-height: 690px;
-  position: relative;
-  display: flex;
-  align-items: center;
-  padding-block: 64px 90px;
-}
-.heroCopy {
-  width: 47%;
-}
-.eyebrow {
-  font-size: 13px;
-  color: #dce5db;
-}
-.home .hero h1 {
-  font-size: clamp(44px, 5.2vw, 76px);
-  line-height: 1.35;
-  letter-spacing: -1px;
-  margin: 24px 0;
-  color: var(--background);
-}
-.heroCopy p {
-  max-width: 34ch;
-  font-size: 17px;
-  line-height: 2;
-  color: #e6ece4;
-}
-.heroButton {
-  display: inline-flex;
-  align-items: center;
-  gap: 32px;
-  min-height: var(--control-height);
-  margin-top: 32px;
-  padding: 12px 24px;
-  background: var(--background);
-  color: var(--primary-hover);
-  border: 1px solid transparent;
-  border-radius: var(--radius-sm);
-  font-weight: 600;
-  transition: background-color 180ms ease;
-}
-.heroButton:hover {
-  background: var(--primary-soft);
-}
-.heroButton:focus-visible {
-  outline: 3px solid var(--background);
-  outline-offset: 5px;
-}
-.caption {
-  position: absolute;
-  bottom: 28px;
-  left: 0;
-  border-inline-start: 1px solid currentColor;
-  padding-inline-start: 12px;
-  font-size: 12px;
-  color: white;
-  text-shadow: 0 1px 5px #142c22;
-}
 .bookingGuide {
   display: grid;
   grid-template-columns: minmax(240px, 0.95fr) 2.5fr;
@@ -245,65 +155,10 @@
     margin-top: 4px;
   }
 }
-@media (max-width: 900px) {
-  .heroCopy {
-    width: 55%;
-  }
-  .heroInner {
-    min-height: 610px;
-  }
-  .hero::after {
-    background: linear-gradient(
-      90deg,
-      rgb(20 44 34 / 12%),
-      rgb(20 44 34 / 80%) 50%,
-      #142c22 80%
-    );
-  }
-}
 @media (max-width: 700px) {
-  .heroImage {
-    inset: 0;
-  }
-  .heroImage img {
-    object-position: 40% center;
-  }
-  .hero::after {
-    background: linear-gradient(
-      180deg,
-      rgb(20 44 34 / 78%),
-      rgb(20 44 34 / 88%) 62%,
-      rgb(20 44 34 / 40%)
-    );
-  }
-  .heroInner {
-    min-height: 650px;
-    align-items: flex-start;
-    padding-block: 48px 100px;
-  }
-  .heroCopy {
-    width: 100%;
-  }
-  .home .hero h1 {
-    font-size: clamp(42px, 9vw, 58px);
-    margin-block: 20px;
-  }
-  .heroCopy p {
-    font-size: 15px;
-    max-width: 32ch;
-  }
-  .caption {
-    left: auto;
-    right: 0;
-  }
   .home :global(.section-heading) {
     align-items: flex-start;
     flex-direction: column;
     gap: 16px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .heroButton {
-    transition: none;
   }
 }

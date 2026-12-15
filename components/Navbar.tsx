@@ -7,6 +7,7 @@ import { fetchCurrentUser, logout, type AuthUser } from "@/lib/auth";
 
 const links = [
   { href: "/", label: "خانه" },
+  { href: "/teckon", label: "رزرو تکآن" },
   { href: "/spaces", label: "فضاهای کاری" },
   { href: "/about", label: "داستان کاوین" },
   { href: "/faq", label: "سؤال‌های شما" },
@@ -121,59 +122,59 @@ export default function Navbar() {
           ))}
         </nav>
         <div className="nav-user-actions">
-        <div className="nav-actions">
-          <Link
-            className="button button-secondary nav-bookings"
-            href="/bookings"
-          >
-            <Icon name="calendar" size={17} />
-            رزروهای من
-          </Link>
-          <button
-            type="button"
-            className="icon-button mobile-menu"
-            ref={menuButton}
-            aria-label={open ? "بستن منو" : "باز کردن منو"}
-            aria-expanded={open}
-            aria-controls="main-navigation"
-            onClick={() => setOpen(!open)}
-          >
-            <Icon name={open ? "close" : "menu"} />
-          </button>
-        </div>
-        <div className="nav-account" aria-label="وضعیت حساب">
-          {user && (
-            <span className="nav-user" dir="auto">
-              {user.username}
-            </span>
-          )}
-          {checking && <span role="status">در حال بررسی حساب…</span>}
-          {failed && (
-            <>
-              <span role="alert">وضعیت حساب دریافت نشد.</span>
-              <button
-                type="button"
-                className="link-button"
-                onClick={() => setRetry((value) => value + 1)}
-              >
-                تلاش دوباره
-              </button>
-            </>
-          )}
-          {user && (
+          <div className="nav-actions">
+            <Link
+              className="button button-secondary nav-bookings"
+              href="/bookings"
+            >
+              <Icon name="calendar" size={17} />
+              رزروهای من
+            </Link>
             <button
               type="button"
-              className="button button-secondary"
-              disabled={leaving || checking}
-              onClick={handleLogout}
+              className="icon-button mobile-menu"
+              ref={menuButton}
+              aria-label={open ? "بستن منو" : "باز کردن منو"}
+              aria-expanded={open}
+              aria-controls="main-navigation"
+              onClick={() => setOpen(!open)}
             >
-              {leaving ? "در حال خروج…" : "خروج"}
+              <Icon name={open ? "close" : "menu"} />
             </button>
-          )}
-          {logoutError && (
-            <span role="alert">خروج انجام نشد. دوباره تلاش کنید.</span>
-          )}
-        </div>
+          </div>
+          <div className="nav-account" aria-label="وضعیت حساب">
+            {user && (
+              <span className="nav-user" dir="auto">
+                {user.username}
+              </span>
+            )}
+            {checking && <span role="status">در حال بررسی حساب…</span>}
+            {failed && (
+              <>
+                <span role="alert">وضعیت حساب دریافت نشد.</span>
+                <button
+                  type="button"
+                  className="link-button"
+                  onClick={() => setRetry((value) => value + 1)}
+                >
+                  تلاش دوباره
+                </button>
+              </>
+            )}
+            {user && (
+              <button
+                type="button"
+                className="button button-secondary"
+                disabled={leaving || checking}
+                onClick={handleLogout}
+              >
+                {leaving ? "در حال خروج…" : "خروج"}
+              </button>
+            )}
+            {logoutError && (
+              <span role="alert">خروج انجام نشد. دوباره تلاش کنید.</span>
+            )}
+          </div>
         </div>
       </div>
     </header>

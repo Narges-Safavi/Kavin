@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import Link from "next/link";
+import RoomScene from "./RoomScene";
 import Image from "next/image";
 import TeckonPlan from "./TeckonPlan";
 import styles from "./Teckon.module.css";
@@ -34,7 +36,7 @@ class BookingError extends Error {
 
 async function request<T>(path: string, body?: object): Promise<T> {
   const response = await fetch(
-    `/api/teckon/${path}`,
+    `/api/kavin/teckon/${path}`,
     body
       ? {
           method: "POST",
@@ -44,9 +46,13 @@ async function request<T>(path: string, body?: object): Promise<T> {
       : undefined,
   );
   const result = await response.json();
+  if (response.status === 401)
+    throw new BookingError("برای ثبت رزرو وارد حساب کاربری‌ات شو.", "login");
   if (!response.ok)
     throw new BookingError(
-      result.error ?? result.detail ?? "درخواست انجام نشد.",
+      Object.values<string[]>(result.errors ?? {}).flat()[0] ??
+        result.detail ??
+        "درخواست انجام نشد.",
       result.code,
     );
   return result;
@@ -54,18 +60,27 @@ async function request<T>(path: string, body?: object): Promise<T> {
 
 export default function TeckonBooking({
   today,
+  signedIn,
   preferred,
+  initialSeats,
+  initialHour,
+  initialQty,
 }: {
   today: string;
+  signedIn: boolean;
   preferred?: string;
+  initialSeats: number[];
+  initialHour?: number;
+  initialQty: number;
 }) {
   const [day, setDay] = useState(today);
   const [venues, setVenues] = useState<Venue[]>([]);
+  const [paymentEnabled, setPaymentEnabled] = useState(true);
   const [closed, setClosed] = useState(false);
   const [selected, setSelected] = useState(preferred ?? "hall");
-  const [hour, setHour] = useState<number>();
-  const [seats, setSeats] = useState<number[]>([]);
-  const [quantity, setQuantity] = useState(1);
+  const [hour, setHour] = useState<number | undefined>(initialHour);
+  const [seats, setSeats] = useState<number[]>(initialSeats);
+  const [quantity, setQuantity] = useState(initialQty);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [reload, setReload] = useState(0);
@@ -80,10 +95,10 @@ export default function TeckonBooking({
 
   useEffect(() => {
     let current = true;
-    request<{ spaces: Venue[]; closed: boolean }>(
+    request<{ spaces: Venue[]; closed: boolean; paymentEnabled?: boolean }>(
       `availability?date=${encodeURIComponent(day)}`,
     )
-      .then(({ spaces, closed }) => {
+      .then(({ spaces, closed, paymentEnabled }) => {
         if (!current) return;
         setVenues(spaces);
         setHour((old) =>
@@ -99,6 +114,7 @@ export default function TeckonBooking({
           occupied ? old.filter((n) => !occupied.includes(n)) : [],
         );
         setClosed(closed);
+        setPaymentEnabled(paymentEnabled !== false);
       })
       .catch((reason: Error) => {
         if (!current) return;
@@ -118,8 +134,11 @@ export default function TeckonBooking({
   const count = hall ? seats.length : quantity;
   const seatText = (list: number[]) =>
     list.map((n) => formatNumber(n)).join("، ");
+  const officeCount = venues.filter((v) => v.image === "office").length;
   const categories = venues.filter(
-    (v) => v.image !== "office" || v.id === "office-1",
+    (v) =>
+      v.image !== "office" ||
+      v.id === venues.find((item) => item.image === "office")?.id,
   );
   function reset() {
     setError("");
@@ -134,9 +153,22 @@ export default function TeckonBooking({
     (hour === undefined ? slots[0] : undefined);
   const total = venue ? venue.price * (venue.id === "hall" ? count : 1) : 0;
 
+  function signIn() {
+    if (!venue || !slot) return;
+    const draft = new URLSearchParams({
+      space: venue.id,
+      day,
+      seats: seats.join(","),
+      hour: String(slot.start),
+      qty: String(count),
+    });
+    sessionStorage.setItem("teckon-draft", "/teckon?" + draft);
+    window.location.assign("/login");
+  }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!venue || !slot || !count || busy || loading) return;
+    if (!signedIn) return signIn();
     const values = new FormData(event.currentTarget);
     setBusy(true);
     setError("");
@@ -154,6 +186,10 @@ export default function TeckonBooking({
       setHold(result);
       dialog.current?.showModal();
     } catch (reason) {
+      if (reason instanceof BookingError && reason.code === "login") {
+        signIn();
+        return;
+      }
       setError((reason as Error).message);
       setLoading(true);
       setReload((value) => value + 1);
@@ -182,7 +218,12 @@ export default function TeckonBooking({
       setReload((value) => value + 1);
     } catch (reason) {
       setError((reason as Error).message);
-      if (reason instanceof BookingError && reason.code === "hold_expired") {
+      if (
+        reason instanceof BookingError &&
+        ["hold_expired", "not_found", "login", "permission_denied"].includes(
+          reason.code ?? "",
+        )
+      ) {
         dialog.current?.close();
         setHold(undefined);
         setLoading(true);
@@ -237,7 +278,10 @@ export default function TeckonBooking({
                 {v.image === "office" ? "دفتر اختصاصی" : v.name}
                 <small>
                   {v.image === "office"
-                    ? "۴ دفتر چهار نفره"
+                    ? formatNumber(officeCount) +
+                      " دفتر · " +
+                      formatNumber(v.capacity) +
+                      " نفره"
                     : formatNumber(v.capacity) + " نفر"}{" "}
                   · {v.unit === "day" ? "روزانه" : "ساعتی"}
                 </small>
@@ -247,7 +291,10 @@ export default function TeckonBooking({
         </div>
         {status && (
           <p ref={feedback} className={styles.notice} role="status">
-            {status}
+            {status}{" "}
+            <Link href="/bookings" className="underline">
+              رزروهای من ←
+            </Link>
           </p>
         )}
         {error && !hold && (
@@ -267,6 +314,9 @@ export default function TeckonBooking({
           </div>
         )}
         {loading && <p role="status">در حال بررسی ظرفیت…</p>}
+        {!loading && !venues.length && !error && (
+          <p role="status">فضایی برای رزرو فعال نیست.</p>
+        )}
         {closed && !loading && (
           <p role="status" className={styles.notice}>
             رزرو این روز بسته است. یک روز دیگر را انتخاب کن.
@@ -320,13 +370,14 @@ export default function TeckonBooking({
                         ))}
                     </div>
                   )}
-                  <Image
-                    src={`/images/teckon/${venue.image}.webp`}
-                    alt={venue.name}
-                    width={920}
-                    height={460}
-                    className="w-full aspect-[2/1] object-cover rounded-xl"
-                  />
+                  <div className="room-scene">
+                    <RoomScene
+                      kind={venue.image}
+                      guests={quantity}
+                      capacity={venue.capacity}
+                    />
+                    <span>نمای شماتیک · {formatNumber(quantity)} نفر</span>
+                  </div>
                   <p className="mt-4">{venue.features} · رزرو کل فضا</p>
                   {venue.unit === "hour" && (
                     <div className={styles.choices}>
@@ -426,33 +477,51 @@ export default function TeckonBooking({
                     />
                   </>
                 )}
-                <Input
-                  id="teckon-name"
-                  name="name"
-                  label="نام و نام خانوادگی"
-                  required
-                  minLength={2}
-                  maxLength={100}
-                  autoComplete="name"
-                />
-                <Input
-                  id="teckon-phone"
-                  name="phone"
-                  label="شماره همراه"
-                  required
-                  inputMode="tel"
-                  type="tel"
-                  maxLength={11}
-                  autoComplete="tel"
-                />
+                {signedIn && (
+                  <>
+                    <Input
+                      id="teckon-name"
+                      name="name"
+                      label="نام و نام خانوادگی"
+                      required
+                      minLength={2}
+                      maxLength={100}
+                      autoComplete="name"
+                    />
+                    <Input
+                      id="teckon-phone"
+                      name="phone"
+                      label="شماره همراه"
+                      required
+                      inputMode="tel"
+                      type="tel"
+                      maxLength={11}
+                      autoComplete="tel"
+                    />
+                  </>
+                )}
                 <div className={styles.total}>
                   مبلغ کل <strong>{toman(total)}</strong>
                 </div>
+                {!signedIn && (
+                  <small>
+                    انتخاب‌هات تا برگشت از ورود یا ثبت‌نام حفظ می‌شن. ظرفیت بعد
+                    از ثبت درخواست نگه داشته می‌شه.
+                  </small>
+                )}
                 <Button
                   type="submit"
-                  disabled={!slot || !count || loading || busy}
+                  disabled={
+                    !paymentEnabled || !slot || !count || loading || busy
+                  }
                 >
-                  {busy ? "در حال ثبت…" : "ثبت و پرداخت آزمایشی"}
+                  {!paymentEnabled
+                    ? "درگاه پرداخت فعال نیست"
+                    : busy
+                      ? "در حال ثبت…"
+                      : signedIn
+                        ? "ثبت و پرداخت آزمایشی"
+                        : "ورود و ادامهٔ رزرو"}
                 </Button>
                 {error && !hold && <p className="field-error">{error}</p>}
               </form>
@@ -462,7 +531,10 @@ export default function TeckonBooking({
       </fieldset>
       <dialog
         ref={dialog}
-        onCancel={(event) => event.preventDefault()}
+        onCancel={(event) => {
+          event.preventDefault();
+          if (!busy) void pay("cancelled");
+        }}
         aria-labelledby="teckon-payment-title"
         className="m-auto w-[min(90%,30rem)] rounded-2xl bg-white p-6 text-inherit shadow-lg backdrop:bg-black/50"
       >
@@ -471,6 +543,9 @@ export default function TeckonBooking({
           {venue?.name} · {formatPersianDate(day, true)}
         </p>
         {!!hold?.seats.length && <p>شمارهٔ صندلی‌ها‌ {seatText(hold.seats)}</p>}
+        {venue?.unit === "hour" && slot && (
+          <p>{formatTime(`ساعت ${slot.start}:00 تا ${slot.start + 1}:00`)}</p>
+        )}
         <p>مهلت پرداخت ۱۰ دقیقه است.</p>
         <p>
           مبلغ رزرو {hold ? toman(hold.amount) : ""} است. وجهی جابه‌جا نمی‌شود.

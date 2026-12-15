@@ -1,9 +1,10 @@
 import Link from "next/link";
 import Image from "next/image";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { spaceTypeLabels } from "@/lib/data";
 import { getSpace } from "@/lib/spaces";
 import { formatNumber } from "@/lib/date";
+import RoomScene from "@/components/RoomScene";
 import ReservationForm from "@/components/ReservationForm";
 import Container from "@/components/ui/Container";
 import Icon, { type IconName } from "@/components/ui/Icon";
@@ -20,6 +21,7 @@ export default async function SpaceDetailPage({
   const { id } = await params;
   const space = await getSpace(id);
   if (!space) notFound();
+  if (space.venue) redirect("/teckon?space=" + encodeURIComponent(space.venue));
   const amenityIcons: IconName[] = [
     "wifi",
     space.type === "meeting-room" ? "monitor" : "briefcase",
@@ -87,6 +89,21 @@ export default async function SpaceDetailPage({
               <span>ساعت دسترسی</span>
             </div>
           </div>
+          <details className="room-preview">
+            <summary>نمای شماتیک فضا</summary>
+            <div className="room-scene">
+              <RoomScene
+                kind={
+                  space.type === "private-office"
+                    ? "office"
+                    : space.type === "shared-desk"
+                      ? "hall"
+                      : "meeting"
+                }
+                capacity={space.capacity}
+              />
+            </div>
+          </details>
           <section className="detail-section">
             <h2>کمی بیشتر درباره این فضا</h2>
             <p>{space.description}</p>

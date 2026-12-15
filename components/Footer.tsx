@@ -12,6 +12,7 @@ export default function Footer() {
         </div>
         <div className="footer-links">
           <Link href="/spaces">فضاهای کاری</Link>
+          <Link href="/teckon">رزرو تکآن</Link>
           <Link href="/about">درباره کاوین</Link>
           <Link href="/contact">تماس با ما</Link>
           <Link href="/faq">سؤالات متداول</Link>
@@ -22,7 +23,7 @@ export default function Footer() {
         </span>
       </div>
       <div className="container footer-bottom">
-        <span>کاوین · پروژه آموزشی رزرو فضای کار</span>
+        <span>کاوین · رزرو فضای کار</span>
         <span>با فکر، برای بهتر کار کردن</span>
       </div>
     </footer>

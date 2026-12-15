@@ -2,8 +2,9 @@ import Link from "next/link";
 import Image from "next/image";
 import SpaceCard from "@/components/SpaceCard";
 import Icon from "@/components/ui/Icon";
-import catalog from "@/tools/teckon/catalog.json";
-import type { Space } from "@/lib/data";
+import { getSpaces } from "@/lib/spaces";
+import LandingStudio from "@/components/LandingStudio";
+
 import styles from "./home.module.css";
 import catalogStyles from "@/components/SpaceCatalog.module.css";
 
@@ -11,61 +12,20 @@ import catalogStyles from "@/components/SpaceCatalog.module.css";
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const spaces: Space[] = catalog.spaces
-    .filter(({ id }) => !id.startsWith("office-") || id === "office-1")
-    .map((item) => ({
-      id: item.id,
-      name: item.id === "office-1" ? "دفترهای اختصاصی" : item.name,
-      type:
-        item.id === "hall"
-          ? "shared-desk"
-          : item.id === "office-1"
-            ? "private-office"
-            : "meeting-room",
-      capacity: item.capacity,
-      price: item.price,
-      description: item.features,
-      image: `/images/teckon/${item.image}.webp`,
-      location: "تکآن، ناحیه نوآوری شریف",
-      area: 0,
-      amenities: [item.features],
-      tag: item.id === "office-1" ? "چهار دفتر مستقل" : item.kind,
-    }));
+  const all = await getSpaces();
+  const spaces = all
+    .filter(
+      (s) =>
+        s.venue &&
+        (!s.venue.startsWith("office-") ||
+          s.id === all.find((v) => v.venue?.startsWith("office-"))?.id),
+    )
+    .map((s) =>
+      s.venue?.startsWith("office-") ? { ...s, name: "دفترهای اختصاصی" } : s,
+    );
   return (
     <div className={`${styles.home} ${catalogStyles.catalog}`}>
-      <section className={`hero ${styles.hero}`} aria-labelledby="home-title">
-        <div className={styles.heroImage} aria-hidden="true">
-          <Image
-            src="/images/teckon/hero.webp"
-            alt=""
-            fill
-            sizes="100vw"
-            loading="eager"
-            fetchPriority="high"
-          />
-        </div>
-        <div className={`container ${styles.heroInner}`}>
-          <div className={styles.heroCopy}>
-            <span className={styles.eyebrow}>تکآن / ناحیه نوآوری شریف</span>
-            <h1 id="home-title">
-              برای کار،
-              <br />
-              جای مناسب
-              <br />
-              پیدا کن.
-            </h1>
-            <p>
-              از میز اشتراکی تا اتاق جلسه؛ فضاها را ببین و زمان مناسب خودت را
-              رزرو کن.
-            </p>
-            <Link href="/teckon" className={styles.heroButton}>
-              دیدن فضاها
-              <Icon name="arrow" size={20} />
-            </Link>
-          </div>
-          <span className={styles.caption}>تکآن / فضای کار اشتراکی</span>
-        </div>
-      </section>
+      <LandingStudio spaces={spaces} />
       <section className="container section">
         <div className="section-heading">
           <div>
@@ -84,7 +44,7 @@ export default async function Home() {
               <SpaceCard
                 key={space.id}
                 space={space}
-                href={`/teckon?space=${space.id}`}
+                href={`/teckon?space=${space.venue}`}
                 priceUnit={
                   space.type === "shared-desk"
                     ? "نفر / روز"
@@ -174,7 +134,7 @@ export default async function Home() {
       </section>
       <section
         id="teckon-tour"
-        className="container section"
+        className="container section tour-grid"
         aria-labelledby="teckon-tour-title"
       >
         <div className="section-heading">

@@ -1,3 +1,5 @@
+import { useState } from "react";
+import RoomScene from "./RoomScene";
 import { formatNumber as fa } from "@/lib/date";
 import styles from "./Teckon.module.css";
 
@@ -30,6 +32,13 @@ export default function TeckonPlan({
   chosen,
   change,
 }: PlanProps) {
+  const [iso, setIso] = useState(false);
+  const toggle = (n: number) =>
+    change(
+      chosen.includes(n)
+        ? chosen.filter((v) => v !== n)
+        : [...chosen, n].sort((a, b) => a - b),
+    );
   return (
     <>
       <div className={styles.legend}>
@@ -38,70 +47,88 @@ export default function TeckonPlan({
         <span>انتخاب شما</span>
         <span>رزروشده</span>
       </div>
-      <div className={styles.floor}>
-        <div className={styles.edge}>
-          <Plant />
-          <i />
-          پنجره‌ها
-          <i />
-          <Plant />
+      {capacity === 60 && (
+        <div className="view-switch">
+          <button
+            type="button"
+            aria-pressed={!iso}
+            onClick={() => setIso(false)}
+          >
+            از بالا
+          </button>
+          <button type="button" aria-pressed={iso} onClick={() => setIso(true)}>
+            نمای سه‌بعدی
+          </button>
         </div>
-        <div className={styles.tables}>
-          {Array.from({ length: Math.ceil(capacity / 10) }, (_, index) => {
-            const numbers = Array.from(
-              { length: Math.min(10, capacity - index * 10) },
-              (_, i) => index * 10 + i + 1,
-            );
-            const table = "میز " + fa(index + 1);
-            return (
-              <div
-                key={index}
-                role="group"
-                aria-label={table}
-                className={styles.island}
-              >
-                {[0, 1].map((side) => (
-                  <div key={side} className={styles.row}>
-                    {numbers.slice(side * 5, side * 5 + 5).map((n) => {
-                      const active = chosen.includes(n);
-                      const taken = occupied.includes(n);
-                      return (
-                        <button
-                          key={n}
-                          type="button"
-                          disabled={taken}
-                          aria-label={`صندلی ${fa(n)}، ${table}${taken ? "، رزروشده" : ""}`}
-                          aria-pressed={active}
-                          onClick={() =>
-                            change(
-                              active
-                                ? chosen.filter((v) => v !== n)
-                                : [...chosen, n].sort((a, b) => a - b),
-                            )
-                          }
-                        >
-                          <span>{fa(n)}</span>
-                        </button>
-                      );
-                    })}
+      )}
+      {iso && capacity === 60 ? (
+        <div className="room-scene seat-view">
+          <RoomScene
+            kind="hall"
+            capacity={capacity}
+            selection={{ chosen, occupied, toggle }}
+          />
+        </div>
+      ) : (
+        <div className={styles.floor}>
+          <div className={styles.edge}>
+            <Plant />
+            <i />
+            پنجره‌ها
+            <i />
+            <Plant />
+          </div>
+          <div className={styles.tables}>
+            {Array.from({ length: Math.ceil(capacity / 10) }, (_, index) => {
+              const numbers = Array.from(
+                { length: Math.min(10, capacity - index * 10) },
+                (_, i) => index * 10 + i + 1,
+              );
+              const table = "میز " + fa(index + 1);
+              return (
+                <div
+                  key={index}
+                  role="group"
+                  aria-label={table}
+                  className={styles.island}
+                >
+                  {[0, 1].map((side) => (
+                    <div key={side} className={styles.row}>
+                      {numbers.slice(side * 5, side * 5 + 5).map((n) => {
+                        const active = chosen.includes(n);
+                        const taken = occupied.includes(n);
+                        return (
+                          <button
+                            key={n}
+                            type="button"
+                            disabled={taken}
+                            aria-label={`صندلی ${fa(n)}، ${table}${taken ? "، رزروشده" : ""}`}
+                            aria-pressed={active}
+                            onClick={() => toggle(n)}
+                          >
+                            <span>{fa(n)}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ))}
+                  <div className={styles.desk}>
+                    <i />
+                    {table}
+                    <i />
                   </div>
-                ))}
-                <div className={styles.desk}>
-                  <i />
-                  {table}
-                  <i />
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
+          <div className={styles.edge}>
+            <Plant />
+            <b />↑ ورودی سالن
+            <b />
+            <Plant />
+          </div>
         </div>
-        <div className={styles.edge}>
-          <Plant />
-          <b />↑ ورودی سالن
-          <b />
-          <Plant />
-        </div>
-      </div>
+      )}
     </>
   );
 }

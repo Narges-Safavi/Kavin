@@ -1,5 +1,6 @@
 export type SpaceType = "meeting-room" | "shared-desk" | "private-office";
 export type Space = {
+  venue?: string | null;
   id: string;
   name: string;
   type: SpaceType;

@@ -101,6 +101,11 @@ function ReservationRow({
             {formatNumber(booking.guests)} نفر
           </span>
         </div>
+        {!!booking.seats?.length && (
+          <p className="seat-summary">
+            صندلی‌ {booking.seats.map((n) => formatNumber(n)).join("، ")}
+          </p>
+        )}
         <span className="booking-reference">
           شناسه: <bdi>{booking.id.slice(0, 8).toUpperCase()}</bdi>
         </span>

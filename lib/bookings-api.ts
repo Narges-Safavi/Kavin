@@ -42,6 +42,8 @@ export type BookingState = "upcoming" | "in_progress" | "past" | "cancelled";
 
 export type ApiBooking = Booking & {
   spaceName: string;
+  venue?: string | null;
+  seats?: number[];
   state: BookingState;
   canCancel: boolean;
   cancelledAt: string | null;

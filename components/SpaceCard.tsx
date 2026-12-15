@@ -6,7 +6,11 @@ import Icon from "./ui/Icon";
 export default function SpaceCard({
   space,
   href = `/spaces/${space.id}`,
-  priceUnit = "ساعت",
+  priceUnit = space.venue === "hall"
+    ? "نفر / روز"
+    : space.venue?.startsWith("office-")
+      ? "روز"
+      : "ساعت",
 }: {
   space: Space;
   href?: string;
@@ -27,7 +31,11 @@ export default function SpaceCard({
           loading="eager"
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
         />
-        <span className="photo-badge">{spaceTypeLabels[space.type]}</span>
+        <span className="photo-badge">
+          {space.venue === "conference"
+            ? "کنفرانس"
+            : spaceTypeLabels[space.type]}
+        </span>
       </Link>
       <div className="space-card-body">
         <div className="space-card-tag">

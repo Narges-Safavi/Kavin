@@ -1,8 +1,16 @@
 .catalog :global(.space-card) {
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 8px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+.catalog :global(.space-card:hover) {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 32px #214c3918;
 }
 .catalog :global(.space-image-link) {
   border-radius: 12px;
@@ -10,7 +18,7 @@
   height: auto;
 }
 .catalog :global(.space-card-body) {
-  padding: 20px 0;
+  padding: 18px 10px 10px;
 }
 .catalog :global(.space-card-tag) {
   display: none;

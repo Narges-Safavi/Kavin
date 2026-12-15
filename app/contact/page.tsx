@@ -23,13 +23,13 @@ export default function ContactPage() {
         </div>
         <div className="card">
           <Icon name="briefcase" size={30} />
-          <h2>درباره این نسخه</h2>
+          <h2>نشانی تکآن</h2>
           <p>
-            کاوین فعلاً یک پروژه آموزشی است. کانال پشتیبانی و اطلاعات محل پس از
-            اتصال به کسب‌وکار واقعی در این صفحه قرار می‌گیرد.
+            خیابان آزادی، ناحیهٔ نوآوری شریف، بلوار جواد اکبری، همکف برج فیناری
+            بانک تک.
           </p>
-          <Link className="button button-secondary" href="/spaces">
-            مشاهده فضاهای نمونه
+          <Link className="button button-secondary" href="/teckon">
+            دیدن فضاهای تکآن
           </Link>
         </div>
       </div>

@@ -28,7 +28,9 @@ export default function SignupForm() {
   async function submit(data: SignupFormData) {
     try {
       await signUp(data);
-      router.push("/");
+      const draft = sessionStorage.getItem("teckon-draft");
+      sessionStorage.removeItem("teckon-draft");
+      router.push(draft?.startsWith("/teckon?") ? draft : "/");
     } catch (error) {
       if (error instanceof ApiError) {
         const fieldErrors = error.errors;

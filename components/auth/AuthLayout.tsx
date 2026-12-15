@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, useReducedMotion } from "motion/react";
 import Container from "@/components/ui/Container";
-import WorkspaceScene from "./WorkspaceScene";
+import RoomScene from "../RoomScene";
 import styles from "./AuthPanel.module.css";
 
 export default function AuthLayout({
@@ -53,7 +53,10 @@ export default function AuthLayout({
           </motion.div>
         </section>
         <section className={styles.welcomePanel}>
-          <WorkspaceScene />
+          <RoomScene
+            kind={isLogin ? "office" : "meeting"}
+            capacity={isLogin ? 4 : 8}
+          />
           <h2>{isLogin ? "اولین بارته اینجایی؟" : "خوش برگشتی!"}</h2>
           <p>
             {isLogin
