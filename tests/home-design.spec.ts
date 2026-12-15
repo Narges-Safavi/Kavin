@@ -10,11 +10,11 @@ test("home presents catalog space and fits mobile and desktop", async ({
   const feature = page.locator(".hero");
   await expect(
     feature.getByRole("link", { name: "دیدن فضاها" }),
-  ).toHaveAttribute("href", "/spaces");
-  await expect(page.locator(".space-card")).toHaveCount(3);
+  ).toHaveAttribute("href", "/teckon");
+  await expect(page.locator(".space-card")).toHaveCount(4);
   await expect(
     page.locator(".space-card").first().locator("img"),
-  ).toHaveAttribute("src", /meeting/);
+  ).toHaveAttribute("src", /hall/);
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     expect(
@@ -28,5 +28,5 @@ test("home presents catalog space and fits mobile and desktop", async ({
     });
   }
   await feature.getByRole("link", { name: "دیدن فضاها" }).click();
-  await expect(page).toHaveURL(/\/spaces$/);
+  await expect(page).toHaveURL(/\/teckon$/);
 });

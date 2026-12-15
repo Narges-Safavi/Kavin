@@ -3,11 +3,19 @@ import Image from "next/image";
 import { type Space, spaceTypeLabels } from "@/lib/data";
 import { formatNumber } from "@/lib/date";
 import Icon from "./ui/Icon";
-export default function SpaceCard({ space }: { space: Space }) {
+export default function SpaceCard({
+  space,
+  href = `/spaces/${space.id}`,
+  priceUnit = "ساعت",
+}: {
+  space: Space;
+  href?: string;
+  priceUnit?: string;
+}) {
   return (
     <article className="space-card">
       <Link
-        href={`/spaces/${space.id}`}
+        href={href}
         className="space-image-link"
         tabIndex={-1}
         aria-hidden="true"
@@ -27,7 +35,7 @@ export default function SpaceCard({ space }: { space: Space }) {
           {space.tag}
         </div>
         <h3>
-          <Link href={`/spaces/${space.id}`}>{space.name}</Link>
+          <Link href={href}>{space.name}</Link>
         </h3>
         <p className="space-location">
           <Icon name="pin" size={15} />
@@ -52,12 +60,12 @@ export default function SpaceCard({ space }: { space: Space }) {
             <strong>{formatNumber(space.price)}</strong>
             <span>
               {" "}
-              تومان <small>/ ساعت</small>
+              تومان <small>/ {priceUnit}</small>
             </span>
           </div>
           <Link
             className="circle-link"
-            href={`/spaces/${space.id}`}
+            href={href}
             aria-label={`مشاهده ${space.name}`}
           >
             <Icon name="arrow" size={19} />

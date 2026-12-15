@@ -1,0 +1,78 @@
+{
+  "currency": "تومان",
+  "open": 8,
+  "close": 22,
+  "closedDates": [],
+  "spaces": [
+    {
+      "id": "hall",
+      "name": "سالن کار اشتراکی",
+      "kind": "میز روزانه",
+      "image": "hall",
+      "capacity": 60,
+      "price": 250000,
+      "unit": "day",
+      "features": "کمد اختصاصی، اینترنت و دسترسی به کافه"
+    },
+    {
+      "id": "office-1",
+      "name": "دفتر اختصاصی ۱",
+      "kind": "دفتر تیمی",
+      "image": "office",
+      "capacity": 4,
+      "price": 950000,
+      "unit": "day",
+      "features": "میز، صندلی و کمد اختصاصی"
+    },
+    {
+      "id": "office-2",
+      "name": "دفتر اختصاصی ۲",
+      "kind": "دفتر تیمی",
+      "image": "office",
+      "capacity": 4,
+      "price": 950000,
+      "unit": "day",
+      "features": "میز، صندلی و کمد اختصاصی"
+    },
+    {
+      "id": "office-3",
+      "name": "دفتر اختصاصی ۳",
+      "kind": "دفتر تیمی",
+      "image": "office",
+      "capacity": 4,
+      "price": 950000,
+      "unit": "day",
+      "features": "میز، صندلی و کمد اختصاصی"
+    },
+    {
+      "id": "office-4",
+      "name": "دفتر اختصاصی ۴",
+      "kind": "دفتر تیمی",
+      "image": "office",
+      "capacity": 4,
+      "price": 950000,
+      "unit": "day",
+      "features": "میز، صندلی و کمد اختصاصی"
+    },
+    {
+      "id": "meeting",
+      "name": "اتاق جلسه",
+      "kind": "جلسه",
+      "image": "meeting",
+      "capacity": 8,
+      "price": 350000,
+      "unit": "hour",
+      "features": "نمایشگر ۵۰ اینچ و اینترنت"
+    },
+    {
+      "id": "conference",
+      "name": "سالن کنفرانس",
+      "kind": "رویداد",
+      "image": "conference",
+      "capacity": 70,
+      "price": 2200000,
+      "unit": "hour",
+      "features": "پروژکتور Full HD و فضای پذیرایی"
+    }
+  ]
+}
