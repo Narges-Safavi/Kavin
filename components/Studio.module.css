@@ -28,7 +28,7 @@
 }
 .kicker,
 .actions,
-.actions a,
+.actions > *,
 .selector button {
   display: flex;
   align-items: center;
@@ -71,7 +71,7 @@
   gap: 25px;
   flex-wrap: wrap;
 }
-.actions a:first-child {
+.actions > :first-child {
   background: var(--accent);
   padding: 14px 23px;
   color: var(--primary-hover);
@@ -88,15 +88,19 @@
 }
 .model {
   position: relative;
-  filter: drop-shadow(0 26px 23px #09291e44);
+  min-width: 0;
 }
 .model svg {
   width: 100%;
   max-height: 510px;
 }
+.model:has([data-expanded]) .tag {
+  display: none;
+}
 .tag {
   position: absolute;
-  bottom: 10%;
+  bottom: 11%;
+  pointer-events: none;
   left: 0;
   padding: 12px 20px;
   background: #ffffffed;
@@ -196,7 +200,7 @@
     font-size: 14px;
     gap: 15px;
   }
-  .actions a:first-child {
+  .actions > :first-child {
     padding: 10px 14px;
     gap: 10px;
   }
@@ -227,7 +231,7 @@
   .tag {
     padding: 5px 10px;
     font-size: 12px;
-    bottom: 0;
+    bottom: 14%;
   }
   .tag span {
     font-size: 11px;
@@ -246,5 +250,67 @@
   .actions {
     gap: 9px;
     font-size: 12px;
+  }
+}
+
+.availability,
+.summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+}
+.availability button {
+  padding: 6px 13px;
+  border: 1px solid #ffffff42;
+  border-radius: 20px;
+  font-size: 14px;
+}
+.availability button[aria-pressed="true"] {
+  color: var(--primary);
+  background: white;
+}
+.availability span {
+  font-size: 14px;
+  color: var(--accent);
+  margin-inline-start: 5px;
+}
+.summary {
+  justify-content: space-between;
+  background: var(--primary-soft);
+  color: var(--primary);
+  border-radius: 16px;
+  padding: 12px 16px;
+}
+.actions > :first-child:hover {
+  background: #e8f4cd;
+  transform: translateY(-2px);
+}
+.selector button {
+  transition:
+    background 0.22s,
+    transform 0.22s;
+}
+.selector button:hover {
+  transform: translateY(-3px);
+}
+@media (max-width: 820px) {
+  .availability {
+    margin-top: 12px;
+  }
+  .availability button {
+    padding: 4px 10px;
+    font-size: 13px;
+  }
+  .availability span {
+    font-size: 12px;
+  }
+  .tag {
+    bottom: 15%;
+    left: 0;
+  }
+  .copy p {
+    font-size: 14px;
   }
 }

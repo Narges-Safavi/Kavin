@@ -74,17 +74,19 @@ export default function TeckonPlan({
           <div className={styles.edge}>
             <Plant />
             <i />
-            پنجره‌ها
+            کمدهای سالن
             <i />
             <Plant />
           </div>
           <div className={styles.tables}>
-            {Array.from({ length: Math.ceil(capacity / 10) }, (_, index) => {
+            {Array.from({ length: Math.ceil(capacity / 10) }, (_, position) => {
+              const index =
+                capacity === 60 ? [0, 2, 4, 1, 3, 5][position] : position;
               const numbers = Array.from(
                 { length: Math.min(10, capacity - index * 10) },
                 (_, i) => index * 10 + i + 1,
               );
-              const table = "میز " + fa(index + 1);
+              const table = "بخش " + fa(index + 1);
               return (
                 <div
                   key={index}
@@ -123,7 +125,8 @@ export default function TeckonPlan({
           </div>
           <div className={styles.edge}>
             <Plant />
-            <b />↑ ورودی سالن
+            <b />
+            دیوار شیشه‌ای
             <b />
             <Plant />
           </div>

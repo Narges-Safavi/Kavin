@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import RoomScene from "./RoomScene";
 import Image from "next/image";
@@ -73,6 +74,7 @@ export default function TeckonBooking({
   initialHour?: number;
   initialQty: number;
 }) {
+  const router = useRouter();
   const [day, setDay] = useState(today);
   const [venues, setVenues] = useState<Venue[]>([]);
   const [paymentEnabled, setPaymentEnabled] = useState(true);
@@ -163,7 +165,7 @@ export default function TeckonBooking({
       qty: String(count),
     });
     sessionStorage.setItem("teckon-draft", "/teckon?" + draft);
-    window.location.assign("/login");
+    router.push("/login");
   }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

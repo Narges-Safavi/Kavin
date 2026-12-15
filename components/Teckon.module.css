@@ -442,3 +442,20 @@
     font-size: 11px;
   }
 }
+
+@container (min-width:660px) {
+  .tables {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 38px 0;
+    padding-inline: 0;
+  }
+  .tables:before {
+    inset: 50% 0 auto 0;
+    border-right: none;
+    border-top: 2px dashed #cbd9ce;
+  }
+  .desk {
+    margin-inline: 0;
+    border-radius: 4px;
+  }
+}
