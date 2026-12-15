@@ -1,8 +1,11 @@
 from django.urls import path
-from . import views
+from . import views, teckon
 from .password_reset import ResetRequestView, ResetConfirmView
 
 urlpatterns = [
+    path("teckon/availability/", teckon.Inventory.as_view()),
+    path("teckon/bookings/", teckon.Reserve.as_view()),
+    path("teckon/test-payment/", teckon.Payment.as_view()),
     path("auth/password-reset/", ResetRequestView.as_view(), name="password-reset"),
     path("auth/password-reset/confirm/", ResetConfirmView.as_view(), name="password-reset-confirm"),
     path("auth/register/", views.RegisterView.as_view(), name="register"),

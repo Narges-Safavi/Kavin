@@ -59,6 +59,8 @@ def validate_booking(space, data):
 
 
 def quote(space, data):
+    if space.venue:
+        raise NotFound("از بخش رزرو تکان استفاده کنید.")
     validate_booking(space, data)
     start, end = data["start_time"], data["end_time"]
     occupied = OccupiedSlot.objects.filter(
@@ -91,7 +93,7 @@ def create_booking(user, data):
 @transaction.atomic
 def cancel_booking(user, booking_id):
     try:
-        booking = Booking.objects.select_for_update().get(pk=booking_id, user=user)
+        booking = Booking.objects.select_for_update().exclude(status=Booking.Status.PENDING).get(pk=booking_id, user=user)
     except Booking.DoesNotExist as exc:
         raise NotFound("رزرو پیدا نشد.") from exc
     if booking.status == Booking.Status.CANCELLED:
@@ -107,6 +109,8 @@ def cancel_booking(user, booking_id):
 
 
 def availability(space, date):
+    if space.venue:
+        raise NotFound("از تقویم تکان استفاده کنید.")
     taken = set(OccupiedSlot.objects.filter(space=space, date=date).values_list("start_time", flat=True))
     now = timezone.now()
     return {

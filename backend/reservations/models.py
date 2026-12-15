@@ -11,10 +11,11 @@ class Space(models.Model):
         DESK = "shared-desk", "میز اشتراکی"
         OFFICE = "private-office", "دفتر خصوصی"
 
+    venue = models.SlugField(unique=True, null=True, editable=False)
     name = models.CharField(max_length=150)
     type = models.CharField(max_length=20, choices=Type.choices, db_index=True)
     capacity = models.PositiveSmallIntegerField()
-    price = models.PositiveIntegerField(help_text="Hourly price in toman")
+    price = models.PositiveIntegerField(help_text="قیمت به تومان، برای سالن و دفتر تکان روزانه و سایر فضاها ساعتی")
     description = models.TextField()
     image = models.CharField(max_length=500, blank=True)
     location = models.CharField(max_length=150)
@@ -33,6 +34,7 @@ class Space(models.Model):
 
 class Booking(models.Model):
     class Status(models.TextChoices):
+        PENDING = "pending", "در انتظار پرداخت"
         CONFIRMED = "confirmed", "Confirmed"
         CANCELLED = "cancelled", "Cancelled"
 
@@ -44,6 +46,10 @@ class Booking(models.Model):
     end_time = models.TimeField()
     guests = models.PositiveSmallIntegerField()
     status = models.CharField(max_length=12, choices=Status.choices, default=Status.CONFIRMED)
+    seats = models.JSONField(default=list, blank=True)
+    expires = models.DateTimeField(null=True, blank=True)
+    contact_name = models.CharField(max_length=100, blank=True)
+    phone = models.CharField(max_length=11, blank=True)
     total = models.PositiveBigIntegerField()
     created_at = models.DateTimeField(auto_now_add=True)
     cancelled_at = models.DateTimeField(null=True, blank=True)
@@ -60,6 +66,7 @@ class Booking(models.Model):
 class OccupiedSlot(models.Model):
     """One row for each reserved half hour. Cancellation deletes these rows."""
 
+    seat = models.PositiveSmallIntegerField(default=0)
     booking = models.ForeignKey(Booking, on_delete=models.CASCADE, related_name="slots")
     space = models.ForeignKey(Space, on_delete=models.PROTECT)
     date = models.DateField()
@@ -67,5 +74,5 @@ class OccupiedSlot(models.Model):
 
     class Meta:
         constraints = [
-            models.UniqueConstraint(fields=("space", "date", "start_time"), name="one_booking_per_space_slot"),
+            models.UniqueConstraint(fields=("space", "date", "start_time", "seat"), name="one_booking_per_space_slot_seat"),
         ]

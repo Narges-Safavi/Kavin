@@ -5,6 +5,7 @@ from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 DEBUG = os.getenv("KAVIN_DEBUG", "1") == "1"
+TECKON_TEST_PAYMENT = DEBUG and os.getenv("TECKON_TEST_PAYMENT", "1") == "1"
 SECRET_KEY = os.getenv("KAVIN_SECRET_KEY") or ("django-insecure-kavin-local-development-only-never-deploy" if DEBUG else None)
 if not SECRET_KEY:
     raise ImproperlyConfigured("Set KAVIN_SECRET_KEY when KAVIN_DEBUG=0.")

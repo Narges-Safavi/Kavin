@@ -106,7 +106,7 @@ class SpaceSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Space
-        fields = ("id", "name", "type", "capacity", "price", "description", "image", "location", "area", "amenities", "tag")
+        fields = ("id", "venue", "name", "type", "capacity", "price", "description", "image", "location", "area", "amenities", "tag")
 
 
 class SpaceQuerySerializer(serializers.Serializer):
@@ -158,6 +158,7 @@ class QuoteSerializer(serializers.Serializer):
 class BookingSerializer(serializers.ModelSerializer):
     userId = serializers.CharField(source="user_id")
     spaceId = serializers.CharField(source="space_id")
+    venue = serializers.CharField(source="space.venue", allow_null=True)
     spaceName = serializers.CharField(source="space.name")
     startTime = ClockField(source="start_time")
     endTime = ClockField(source="end_time")
@@ -168,7 +169,7 @@ class BookingSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Booking
-        fields = ("id", "userId", "spaceId", "spaceName", "date", "startTime", "endTime", "guests",
+        fields = ("id", "userId", "spaceId", "spaceName", "venue", "seats", "date", "startTime", "endTime", "guests",
                   "status", "state", "canCancel", "total", "createdAt", "cancelledAt")
 
     @extend_schema_field(serializers.ChoiceField(choices=("upcoming", "in_progress", "past", "cancelled")))

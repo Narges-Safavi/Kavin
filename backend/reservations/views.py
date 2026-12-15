@@ -145,7 +145,7 @@ class BookingListView(generics.ListCreateAPIView):
         if not self.request.user.is_authenticated:
             return Booking.objects.none()
         data = parsed(s.BookingQuerySerializer, self.request.query_params)
-        qs = Booking.objects.filter(user=self.request.user).select_related("space")
+        qs = Booking.objects.filter(user=self.request.user).exclude(status=Booking.Status.PENDING).select_related("space")
         if "status" in data:
             qs = qs.filter(status=data["status"])
         state = data.get("state")
@@ -172,7 +172,7 @@ class BookingDetailView(generics.RetrieveAPIView):
     def get_queryset(self):
         if not self.request.user.is_authenticated:
             return Booking.objects.none()
-        return Booking.objects.filter(user=self.request.user).select_related("space")
+        return Booking.objects.filter(user=self.request.user).exclude(status=Booking.Status.PENDING).select_related("space")
 
     @extend_schema(responses={200: s.BookingSerializer, 401: ERROR, 404: ERROR})
     def get(self, request, *args, **kwargs):
