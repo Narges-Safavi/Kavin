@@ -175,3 +175,23 @@ Invoke-RestMethod -Method Post "$api/bookings/$($booking.id)/cancel/" -Headers $
 
 3. `POST teckon/test-payment/` فقط برای صاحب درخواست در حالت توسعه فعال است. بدنه `{"ref":"<uuid>","outcome":"paid"}` یا `cancelled` است. پرداخت موفق کد پیگیری می‌دهد. لغو پرداخت ظرفیت را آزاد می‌کند. خطای ۴۰۹ با کد `hold_expired` یعنی زمان پرداخت گذشته است.
 4. `GET bookings/` رزروهای قطعی و لغوشدهٔ همین حساب را همراه با `venue` و `seats` می‌دهد. مسیر `POST bookings/<uuid>/cancel/` تا قبل از شروع رزرو ظرفیت را آزاد می‌کند.
+
+## پنل‌ها
+
+همهٔ مسیرها زیر `/api/v1/` هستند. جز فهرست عمومی طرح‌ها، هدر `Authorization: Token <token>` لازم است. در فرانت از پراکسی `/api/kavin` و کوکی HttpOnly استفاده کن. دامنهٔ `account` فقط متعلق به کاربر واردشده است. دامنهٔ `manage` فقط تراکنش‌ها و مشتریان تکآن را با مجوز `reservations.manage_teckon` نمایش می‌دهد.
+
+| روش و مسیر | ورودی و نتیجه |
+| --- | --- |
+| GET panel/account/ یا panel/manage/ | profile، today، next، count، memberships، pending، revenue خالص آزمایشی و plans. مدیر spaces، closed، fixed و members هم دارد. |
+| GET panel/account/history/ یا panel/manage/history/ | section برابر bookings، memberships، payments یا members (مدیر). فیلترهای اختیاری search، date به صورت YYYY-MM-DD، page از ۱ و status یکی از all، pending، expired، confirmed، void، cancelled. خروجی count و rows با ۱۲ مورد در صفحه. برای مشتری‌ها فقط جست‌وجو و صفحه‌بندی اعمال می‌شود. |
+| POST panel/account/profile/ | firstName، lastName، email، phone و current برای تأیید با رمز فعلی. چهار فیلد اول رشتهٔ خالی هم می‌پذیرند. |
+| POST panel/account/password/ | current و password. بعد از موفقیت توکن باطل می‌شود. دوباره وارد شو. |
+| GET panel/plans/ | طرح‌های فعال شامل code، title، price و active |
+| GET panel/month/?date=YYYY-MM-DD | شروع از امروز تا ۹۰ روز بعد. end آخرین روز، hour ساعت شروع، closed وجود روز بسته، enabled فعال بودن پرداخت، spaces شامل دفترهای آزاد و سالن با آرایهٔ occupied |
+| POST panel/manage/space/ یا panel/manage/plan/ | مثال `{"key":"hall","price":150000,"active":true}`. برای طرح به جای شناسهٔ فضا از کد طرح استفاده کن. |
+| POST panel/manage/open/ یا panel/manage/close/ | فیلد date با قالب YYYY-MM-DD |
+| POST panel/manage/cancel/ | فیلد id برابر UUID رزرو تکآن. کاربر عادی از مسیر قبلی bookings/{id}/cancel/ استفاده می‌کند. |
+
+برای اشتراک، به بدنهٔ درخواست `POST teckon/bookings/` فیلد plan با کد fixed، unlimited یا office اضافه کن. برای میز، space برابر hall، تعداد ۱ و یک شماره در seats لازم است. برای دفتر، شناسه و ظرفیت دفتر آزاد را از month بگیر و seats را خالی بفرست. start همان hour است. مبلغ و تخصیص ۳۰ روز را سرور تعیین می‌کند. تمدید هم درخواست جدید است. پرداخت را با ref پاسخ و مسیر test-payment انجام بده.
+
+در سوابق، state رزرو تأییدشده بسته به زمان upcoming، in_progress یا past است. paid و refund زمان پرداخت و برگشت آزمایشی‌اند. خطای ۴۰۱ نیاز به ورود، ۴۰۳ نبود مجوز یا غیرفعال بودن درگاه و ۴۰۹ تداخل ظرفیت یا پایان مهلت را نشان می‌دهد.

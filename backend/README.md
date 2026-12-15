@@ -113,3 +113,7 @@ python manage.py check --deploy --fail-level ERROR
 برای بازیابی رمز، روی Django مقدار `KAVIN_PASSWORD_RESET_URL=https://kavin.example/reset-password`، `KAVIN_EMAIL_HOST`، `KAVIN_EMAIL_PORT`، `KAVIN_EMAIL_USE_TLS`، `KAVIN_EMAIL_USER`، `KAVIN_EMAIL_PASSWORD` و `KAVIN_FROM_EMAIL` را طبق سرویس ایمیل تنظیم کن. روی Next مقدار `KAVIN_PASSWORD_RESET_ENABLED=1` را بگذار. لینک یک ساعت اعتبار دارد. دریافت ایمیل واقعی باید در staging امتحان شود. ارسال ایمیل هم‌زمان است و خطای تحویل در لاگ سرویس ثبت می‌شود. در تست خودکار از صندوق ایمیل حافظه‌ای استفاده می‌شود.
 
 قبل از انتشار روی میزبان مقصد، مسیر ثبت‌نام، بازیابی، رزرو و لغو را از پشت HTTPS بررسی کن و تهیه و بازگردانی نسخهٔ پشتیبان PostgreSQL را در محیط آزمایشی تمرین کن.
+
+## پنل اختصاصی
+
+[راهنمای راه‌اندازی، نقش مدیر و ایمیل محلی](../README.md) و [قرارداد پنل‌ها](API.md) را بخوان.
