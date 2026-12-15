@@ -7,7 +7,7 @@ import {
 } from "@/lib/session";
 
 // فقط این بخش‌های API از مرورگر قابل دسترسی‌اند.
-const ALLOWED = new Set(["spaces", "bookings", "teckon"]);
+const ALLOWED = new Set(["spaces", "bookings", "teckon", "panel"]);
 
 type Context = { params: Promise<{ path: string[] }> };
 

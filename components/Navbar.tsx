@@ -74,8 +74,15 @@ export default function Navbar() {
     router.push("/");
   }
 
-  const navLinks =
-    !checking && !failed && user === null ? [...links, ...guestLinks] : links;
+  const navLinks = user
+    ? [
+        ...links,
+        { href: "/account", label: "پنل من" },
+        ...(user.manager ? [{ href: "/manage", label: "مدیریت" }] : []),
+      ]
+    : !checking && !failed && user === null
+      ? [...links, ...guestLinks]
+      : links;
 
   return (
     <header
@@ -144,9 +151,9 @@ export default function Navbar() {
           </div>
           <div className="nav-account" aria-label="وضعیت حساب">
             {user && (
-              <span className="nav-user" dir="auto">
+              <Link href="/account" className="nav-user" dir="auto">
                 {user.username}
-              </span>
+              </Link>
             )}
             {checking && <span role="status">در حال بررسی حساب…</span>}
             {failed && (

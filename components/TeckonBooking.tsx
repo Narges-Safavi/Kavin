@@ -164,6 +164,7 @@ export default function TeckonBooking({
       hour: String(slot.start),
       qty: String(count),
     });
+    sessionStorage.removeItem("panel-return");
     sessionStorage.setItem("teckon-draft", "/teckon?" + draft);
     router.push("/login");
   }

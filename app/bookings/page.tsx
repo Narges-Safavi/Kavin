@@ -91,6 +91,8 @@ function ReservationRow({
           <span>
             <Icon name="calendar" size={15} />
             {formatPersianDate(booking.date, true)}
+            {booking.endDate &&
+              " تا " + formatPersianDate(booking.endDate, true)}
           </span>
           <span>
             <Icon name="clock" size={15} />

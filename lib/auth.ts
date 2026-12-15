@@ -3,6 +3,7 @@ import type { LoginFormData, SignupFormData } from "@/lib/schemas";
 
 export type AuthUser = {
   id: string;
+  manager?: boolean;
   username: string;
   email: string;
 };

@@ -4,6 +4,8 @@ import life from "@/components/Life.module.css";
 import { questions } from "@/lib/questions";
 import SpaceCard from "@/components/SpaceCard";
 import Icon from "@/components/ui/Icon";
+import { apiRequest } from "@/lib/api";
+import type { Plan } from "@/components/panel/data";
 import { getSpaces } from "@/lib/spaces";
 import LandingStudio from "@/components/LandingStudio";
 
@@ -14,7 +16,10 @@ import catalogStyles from "@/components/SpaceCatalog.module.css";
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const all = await getSpaces();
+  const [all, { plans }] = await Promise.all([
+    getSpaces(),
+    apiRequest<{ plans: Plan[] }>("/panel/plans/").catch(() => ({ plans: [] })),
+  ]);
   const spaces = all
     .filter(
       (s) =>
@@ -94,7 +99,7 @@ export default async function Home() {
           <source src="/images/teckon/techon.mp4" type="video/mp4" />
         </video>
       </section>
-      {hall && <CostGuide daily={hall.price} />}
+      {hall && <CostGuide daily={hall.price} options={plans} />}
       <section
         id="guide"
         className={`container ${styles.bookingGuide}`}

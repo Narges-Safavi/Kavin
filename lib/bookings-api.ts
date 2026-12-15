@@ -44,6 +44,8 @@ export type ApiBooking = Booking & {
   spaceName: string;
   venue?: string | null;
   seats?: number[];
+  endDate?: string | null;
+  plan?: string;
   state: BookingState;
   canCancel: boolean;
   cancelledAt: string | null;

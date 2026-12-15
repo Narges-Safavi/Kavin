@@ -93,13 +93,22 @@ export function DayStory() {
     </section>
   );
 }
-const plans = [
-  { name: "اینترنت محدود", price: 4000000 },
-  { name: "اینترنت نامحدود", price: 4500000 },
-];
-export function CostGuide({ daily }: { daily: number }) {
+export function CostGuide({
+  daily,
+  options,
+}: {
+  daily: number;
+  options: import("./panel/data").Plan[];
+}) {
+  const plans = options.filter((p) => p.code !== "office");
   const [days, setDays] = useState(12),
     [plan, setPlan] = useState(0);
+  if (!plans.length)
+    return (
+      <section className="container section" id="membership">
+        در حال حاضر طرح میز ثابت فعال نیست.
+      </section>
+    );
   const monthly = plans[plan].price;
   const diff = days * daily - monthly;
   return (
@@ -120,7 +129,7 @@ export function CostGuide({ daily }: { daily: number }) {
                 aria-pressed={i === plan}
                 onClick={() => setPlan(i)}
               >
-                {item.name}
+                {item.title.replace("میز ثابت با ", "")}
               </button>
             ))}
           </div>
@@ -132,7 +141,7 @@ export function CostGuide({ daily }: { daily: number }) {
             id="days"
             type="range"
             min="1"
-            max="31"
+            max="30"
             value={days}
             onChange={(e) => setDays(Number(e.target.value))}
             aria-valuetext={fa(days) + " روز"}
@@ -153,11 +162,17 @@ export function CostGuide({ daily }: { daily: number }) {
               : `${diff > 0 ? "میز ثابت" : "رزرو روزانه"} ${fa(Math.abs(diff))} تومان کمتر می‌شه.`}
           </p>
           <small>
-            رزرو آنلاین برای میز روزانه فعاله. برای عضویت ماهانه به پذیرش تکآن
-            مراجعه کن. تعرفهٔ ماهانهٔ دفتر اختصاصی ۲۵ میلیون تومانه.
+            هر دوره ۳۰ روزه است. تمدید دستی انجام می‌شه و قبل از پرداخت می‌تونی
+            موجودی کل دوره رو بررسی کنی.
           </small>
-          <Link href={diff > 0 ? "#visit" : "/teckon?space=hall"}>
-            {diff > 0 ? "نشانی تکآن" : "انتخاب میز روزانه"}{" "}
+          <Link
+            href={
+              diff > 0
+                ? "/account?tab=buy&plan=" + plans[plan].code
+                : "/teckon?space=hall"
+            }
+          >
+            {diff > 0 ? "انتخاب اشتراک" : "انتخاب میز روزانه"}{" "}
             <Icon name="arrow" />
           </Link>
         </div>

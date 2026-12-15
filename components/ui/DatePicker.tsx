@@ -13,12 +13,14 @@ export default function DatePicker({
   label,
   value,
   onChange,
+  allowPast = false,
   error,
 }: {
   id: string;
   label: string;
   value: string;
   onChange: (value: string) => void;
+  allowPast?: boolean;
   error?: string;
 }) {
   const selected = parseDateString(value);
@@ -42,8 +44,8 @@ export default function DatePicker({
             numerals="arabext"
             selected={selected}
             defaultMonth={selected ?? today}
-            startMonth={today}
-            disabled={{ before: today }}
+            startMonth={allowPast ? undefined : today}
+            disabled={allowPast ? undefined : { before: today }}
             onSelect={(date) => {
               if (date) {
                 onChange(formatDateToString(date));

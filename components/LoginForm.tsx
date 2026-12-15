@@ -25,7 +25,15 @@ export default function LoginForm() {
       await login(data);
       const draft = sessionStorage.getItem("teckon-draft");
       sessionStorage.removeItem("teckon-draft");
-      router.push(draft?.startsWith("/teckon?") ? draft : "/");
+      const panel = sessionStorage.getItem("panel-return");
+      sessionStorage.removeItem("panel-return");
+      router.push(
+        panel && /^\/(account|manage)\?/.test(panel)
+          ? panel
+          : draft?.startsWith("/teckon?")
+            ? draft
+            : "/account",
+      );
     } catch (error) {
       if (error instanceof ApiError) {
         const fieldErrors = error.errors;
