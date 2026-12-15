@@ -54,6 +54,7 @@ export default function AuthLayout({
         </section>
         <section className={styles.welcomePanel}>
           <RoomScene
+            compact
             kind={isLogin ? "office" : "meeting"}
             capacity={isLogin ? 4 : 8}
           />
