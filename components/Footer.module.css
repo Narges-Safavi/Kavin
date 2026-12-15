@@ -1,0 +1,124 @@
+.footer {
+  background: linear-gradient(130deg, #133a30, #205341);
+  color: #e5eee7;
+  padding-top: 54px;
+}
+.banner,
+.banner a,
+.base,
+.brand a,
+.brand span {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.banner,
+.base {
+  justify-content: space-between;
+}
+.banner {
+  padding-bottom: 38px;
+  border-bottom: 1px solid #ffffff30;
+}
+.banner span,
+.brand a,
+.grid h3 {
+  color: var(--accent);
+}
+.banner h2 {
+  color: white;
+  font-size: clamp(24px, 2.7vw, 38px);
+  margin-top: 8px;
+}
+.banner a {
+  background: var(--accent);
+  border-radius: 14px;
+  color: var(--primary-hover);
+  padding: 14px 22px;
+  gap: 24px;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+.banner a:hover {
+  background: white;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr 1fr 1fr;
+  gap: 32px;
+  padding: 48px 0;
+}
+.grid nav {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 15px;
+}
+.grid h3 {
+  margin-bottom: 6px;
+  font-size: 17px;
+}
+.grid nav a:hover,
+.base a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+.brand a {
+  font-size: 38px;
+  font-weight: 850;
+  line-height: 1;
+  width: fit-content;
+}
+.brand p {
+  max-width: 28ch;
+  margin: 18px 0 12px;
+  line-height: 2;
+}
+.base {
+  padding: 18px 0;
+  font-size: 14px;
+  color: #d9e3dc;
+  border-top: 1px solid #ffffff30;
+}
+.city {
+  width: 100%;
+  display: block;
+  max-height: 200px;
+}
+@media (max-width: 800px) {
+  .grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 32px 18px;
+    padding: 30px 0;
+  }
+  .brand p,
+  .brand span,
+  .grid nav {
+    font-size: 14px;
+  }
+  .grid h3 {
+    font-size: 15px;
+  }
+  .banner {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 20px;
+    padding-bottom: 24px;
+  }
+  .base {
+    font-size: 12px;
+  }
+  .footer {
+    padding-top: 32px;
+  }
+  .city {
+    width: 170%;
+    max-width: none;
+    transform: translateX(20%);
+  }
+  .footer {
+    overflow: hidden;
+  }
+}

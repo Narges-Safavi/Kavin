@@ -53,7 +53,7 @@ export default function RootLayout({
       data-scroll-behavior="smooth"
       className={`${kalameh.variable} h-full antialiased`}
     >
-      <body className="flex min-h-screen flex-col font-sans">
+      <body id="top" className="flex min-h-screen flex-col font-sans">
         <a className="skip-link" href="#main-content">
           رفتن به محتوای اصلی
         </a>
